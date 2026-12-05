@@ -117,6 +117,7 @@ private fun TypeOption(icon: ImageVector, title: Int, desc: Int, onClick: () -> 
         headlineContent = { Text(stringResource(title)) },
         supportingContent = { Text(stringResource(desc)) },
         leadingContent = { Icon(icon, null) },
+        colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
         modifier = Modifier.clickableRow(onClick),
     )
 }

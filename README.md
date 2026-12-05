@@ -17,7 +17,7 @@ or for installing the APK directly.
 | Type | Model | Notes |
 |---|---|---|
 | Alarm system | **Chuango G5** (GSM), also sold as **Eminent EM8610** | Arm, disarm and home mode. Status. Call-back to listen in or record the alarm message. All settings: call and SMS numbers, zone and RFID tag names, delays, siren, disarm code, language, deletions and factory reset. |
-| Thermostat | **Vemer Thermo GSM** | On/off, heating/cooling, target temperature, room and external temperature, night setback. All SMS settings: phonebook, frost protection, temperature and contact alarms, who receives them, forwarding, password, clock. |
+| Thermostat | **Vemer Thermo GSM** (set to Italian or English) | On/off, heating/cooling, target temperature, room and external temperature, night setback. All SMS settings: phonebook, frost protection, temperature and contact alarms, who receives them, forwarding, password, clock. |
 
 See [docs/protocols.md](docs/protocols.md) for how each device's SMS work, and for how to add a
 model.
@@ -35,13 +35,14 @@ model.
   home screen). It also shows in the app icon's long-press menu. There are home-screen widgets
   for alarms (state, Arm, Home, Disarm) and thermostats (temperature, on/off, update). Widget
   buttons ask for confirmation, and can be allowed to work without unlocking the app.
-- **All of the device's settings**, as forms: read from the device and sent back with one tap.
-  The SMS cost is shown.
+- **All of the device's settings**, as forms: read from the device, changed, and sent back. Each
+  change is confirmed first, with what changes and how many SMS it takes.
 - **Device codes are built in.** The thermostat's password goes at the start of each command
   automatically, and is updated when you change it from the app.
 - **App lock** with a PIN and, optionally, fingerprint or face (Android's own BiometricPrompt).
   Wrong PINs slow down further tries.
-- **Message log** for each device, with a box to send a command by hand.
+- **Message log** for each device, each message labelled with what it was about ("Arm", "Read:
+  Siren", "↩ Check status"), and a box to send a command by hand.
 - **Export and import** the device list, to set up the family's other phones.
 - **Dual SIM**: choose which SIM sends each device's commands.
 
@@ -81,6 +82,9 @@ To render the screens to PNGs:
 ```bash
 ./gradlew testDebugUnitTest --tests '*ScreenshotTest*' -Pscreenshots=/tmp/shots
 ```
+
+`tools/screenshots.sh` does that and refreshes the store screenshots in `fastlane/`. For
+publishing on LjL-Droid, see [docs/LjL-Droid.md](docs/LjL-Droid.md).
 
 Release builds are signed as in the other LjLies apps (see `app/build.gradle.kts`). CI builds
 and tests every push, and publishes a release when one is requested.

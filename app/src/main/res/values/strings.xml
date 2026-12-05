@@ -97,7 +97,7 @@
     <string name="alarm_call_confirm">The alarm will call this phone in a moment.</string>
 
     <!-- Chuango G5 -->
-    <string name="g5_setup_note">Insert a SIM with its PIN code request turned off and voicemail disabled. Only the phone numbers stored in the alarm (Alarm call numbers) can change its settings, so add this phone there first. The alarm replies in its own language: TextRemote understands English and Italian best.\n\nTo change a setting, the alarm first sends its current values, which TextRemote edits and sends back: the first change of each setting may take two SMS.</string>
+    <string name="g5_setup_note">Insert a SIM with its PIN code request turned off and voicemail disabled. Only the phone numbers stored in the alarm (Alarm call numbers) can change its settings, so add this phone there first. The alarm replies in its own language: TextRemote understands English and Italian best.\n\nTo change a setting, the alarm first has to send its current values, which TextRemote edits and sends back by itself: the first change of each setting costs two SMS, the next ones one.</string>
     <string name="g5_tel">Alarm call numbers</string>
     <string name="g5_tel_summary">Called when the alarm goes off; they can also change the settings</string>
     <string name="g5_sms">Alarm SMS numbers</string>
@@ -185,7 +185,9 @@
     <!-- Vemer Thermo GSM -->
     <string name="vemer_pin">Password</string>
     <string name="vemer_pin_help">The thermostat\'s 4-digit password (1234 unless changed), sent at the start of each command. Not needed if this phone is in its phonebook.</string>
-    <string name="vemer_setup_note">Insert a SIM with its PIN code request turned off and voicemail disabled, and leave the thermostat\'s language set to Italian: its commands are words in its language. Store this phone in its phonebook (first number: call it from the GSM page of the advanced menu), so that it can send alarms here.</string>
+    <string name="vemer_setup_note">Insert a SIM with its PIN code request turned off and voicemail disabled. Store this phone in the thermostat\'s phonebook (first number: call it from the GSM page of the advanced menu), so that it can send alarms here. Only Italian and English commands are supported: if the thermostat is set to Spanish, change its language.</string>
+    <string name="vemer_language">Thermostat language</string>
+    <string name="vemer_language_help">As set in the thermostat\'s advanced menu: its commands are words in that language. It\'s also recognized from its replies.</string>
     <string name="vemer_phonebook">Phonebook</string>
     <string name="vemer_phonebook_summary">Up to 5 numbers that can control the thermostat without the password and receive its alarms. Calling it from one of them turns it on or off.</string>
     <string name="vemer_night">Night setback</string>
@@ -240,10 +242,15 @@
     <string name="not_read">Not read from the device yet</string>
     <string name="not_readable">The device can\'t report this: shown is what was last sent or reported</string>
     <plurals name="read_from_device">
-        <item quantity="one">Read</item>
+        <item quantity="one">Read (1 SMS)</item>
         <item quantity="other">Read (%d SMS)</item>
     </plurals>
     <string name="maintenance">Maintenance</string>
+    <plurals name="confirm_sms">
+        <item quantity="one">This sends 1 SMS.</item>
+        <item quantity="other">This sends %d SMS.</item>
+    </plurals>
+    <string name="confirm_fetch">The device is first asked for its current settings, which are then sent back changed.</string>
     <string name="confirm_code_change">If you mistype the new code, you could be locked out of the device. Send it?</string>
 
     <!-- Messages -->
@@ -253,6 +260,9 @@
     <string name="raw_hint">Type a command…</string>
     <string name="raw_confirm_title">Send by hand?</string>
     <string name="raw_confirm_text">“%s” is sent to the device as it is, password not included.</string>
+    <string name="log_read">Read: %s</string>
+    <string name="log_write">Change: %s</string>
+    <string name="log_raw">Sent by hand</string>
 
     <!-- Notifications -->
     <string name="channel_alerts">Device alerts</string>

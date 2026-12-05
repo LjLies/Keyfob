@@ -287,8 +287,12 @@ class Repository(
             }
             update(device.id) { updated }
 
+            // The rest of a reply in several messages answers the same command
+            val continued = if (answered == null && !meaning.event) _log.value.lastOrNull {
+                it.deviceId == device.id && it.incoming && it.command != null && time - it.time in 0..120_000
+            }?.command else null
             val entry = LogEntry(id = nextId(), deviceId = device.id, time = time, incoming = true,
-                text = text, event = meaning.event && answered == null)
+                text = text, event = meaning.event && answered == null, command = answered?.command ?: continued)
             setLog(_log.value.map { if (it.id == answered?.id) it.copy(replied = true) else it } + entry)
             updated to entry
         }

@@ -56,7 +56,10 @@ data class LogEntry(
     val incoming: Boolean,
     val text: String,
     val status: SendStatus = SendStatus.NONE,
-    /** Outgoing: the driver's command it carried, matched against the replies. */
+    /**
+     * Outgoing: the driver's command it carried, matched against the replies. Incoming: the
+     * command it answered.
+     */
     val command: String? = null,
     /** Outgoing: whether the device has replied to it. */
     val replied: Boolean = false,

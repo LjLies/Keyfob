@@ -25,8 +25,17 @@ interface Driver {
     /** A note shown when setting the device up (how to prepare it), or null. */
     @get:StringRes val setupNote: Int?
 
+    /**
+     * How the device is set up, chosen with its name and number (e.g. the language of its
+     * commands): stored in its values, not sent to it.
+     */
+    val setupFields: List<Field> get() = emptyList()
+
     val groups: List<SettingGroup>
     val maintenance: List<MaintenanceAction>
+
+    /** What a command (as in [Outgoing.command]) is about, for the message log. */
+    fun label(command: String): CommandLabel? = null
 
     /** Whether the control screen's action [key] exists on this model. */
     fun supports(key: String): Boolean
@@ -57,6 +66,11 @@ interface Driver {
     /** The message as shown in the log: the device code hidden. */
     fun mask(device: Device, text: String): String =
         if (device.pin.length >= 3) text.replace(device.pin, "•".repeat(device.pin.length)) else text
+}
+
+/** A command's name in the message log: [res] is a control action, or a setting read or changed. */
+data class CommandLabel(@StringRes val res: Int, val kind: Kind = Kind.ACTION) {
+    enum class Kind { ACTION, READ, WRITE }
 }
 
 /** An SMS to send, with the command it carries (matched against the reply). */

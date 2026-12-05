@@ -73,7 +73,7 @@ fun MessagesScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposito
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(mine, key = { it.id }) { e -> Bubble(e, driver.mask(device, e.text)) }
+                items(mine, key = { it.id }) { e -> Bubble(e, driver.mask(device, e.text), logLabel(driver, e)) }
             }
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
@@ -106,7 +106,7 @@ fun MessagesScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposito
 }
 
 @Composable
-private fun Bubble(e: LogEntry, text: String) {
+private fun Bubble(e: LogEntry, text: String, label: String?) {
     val context = LocalContext.current
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (e.incoming) Arrangement.Start else Arrangement.End) {
@@ -120,6 +120,10 @@ private fun Bubble(e: LogEntry, text: String) {
             modifier = Modifier.widthIn(max = 300.dp),
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                if (label != null && !e.event) Text(
+                    if (e.incoming) "↩ $label" else label,
+                    style = MaterialTheme.typography.labelMedium, color = c.primary,
+                )
                 if (e.event) Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.NotificationsActive, null, Modifier.size(16.dp), tint = c.onErrorContainer)
                     Spacer(Modifier.size(6.dp))
@@ -146,5 +150,19 @@ private fun Bubble(e: LogEntry, text: String) {
                 }
             }
         }
+    }
+}
+
+/** What a message is about ("Arm", "Change: Siren"...), or null if not known. */
+@Composable
+private fun logLabel(driver: io.github.ljlies.textremote.driver.Driver, e: LogEntry): String? {
+    val command = e.command ?: return null
+    if (command == Repository.RAW) return stringResource(R.string.log_raw)
+    val l = driver.label(command) ?: return null
+    val name = stringResource(l.res)
+    return when (l.kind) {
+        io.github.ljlies.textremote.driver.CommandLabel.Kind.ACTION -> name
+        io.github.ljlies.textremote.driver.CommandLabel.Kind.READ -> stringResource(R.string.log_read, name)
+        io.github.ljlies.textremote.driver.CommandLabel.Kind.WRITE -> stringResource(R.string.log_write, name)
     }
 }

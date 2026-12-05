@@ -107,6 +107,22 @@ object ChuangoG5 : Driver {
 
     override fun supports(key: String) = key in COMMANDS
 
+    override fun label(command: String): CommandLabel? {
+        val title = { id: String -> groups.first { it.id == id }.title }
+        val action = mapOf(
+            "1" to R.string.alarm_arm, "0" to R.string.alarm_disarm, "2" to R.string.alarm_home,
+            "00" to R.string.alarm_status, "3" to R.string.alarm_talk, "4" to R.string.alarm_memo,
+            "21" to R.string.g5_del_sensors, "22" to R.string.g5_del_tags, "23" to R.string.g5_del_remotes,
+            "0000" to R.string.g5_reset, "lang" to R.string.g5_language,
+        )
+        action[command]?.let { return CommandLabel(it) }
+        if (command.startsWith("set") && command.drop(3) in SLOTS) {
+            return CommandLabel(title(groupOf(command.drop(3))), CommandLabel.Kind.WRITE)
+        }
+        if (command in SLOTS) return CommandLabel(title(groupOf(command)), CommandLabel.Kind.READ)
+        return null
+    }
+
     override fun command(device: Device, key: String, arg: String?): Outgoing? =
         COMMANDS[key]?.let { Outgoing(it, it) }
 
@@ -165,7 +181,12 @@ object ChuangoG5 : Driver {
         if ((command == "00" || command == null) && lines.size >= 4 && ':' !in lines[0] &&
             armState(lines[0]) != null
         ) {
-            return status(lines).copy(matched = command == "00")
+            return status(lines[0], lines.drop(1)).copy(matched = command == "00")
+        }
+        // The panel can also send the status as two messages: the arm state ("Sistema
+        // disattivato."), then the settings ("Ritardo entrata e uscita: 0sec"...)
+        if ((command == "00" || command == null) && isStatusDetails(lines)) {
+            return status(null, lines).copy(matched = command == "00")
         }
 
         // A settings template
@@ -186,7 +207,7 @@ object ChuangoG5 : Driver {
         // "System armed." and the like
         if (lines.size == 1 && (command != null || !ALERT.containsMatchIn(lines[0]))) {
             armState(lines[0])?.let { state ->
-                val answers = command in setOf("0", "1", "2") || command == null
+                val answers = command in setOf("0", "1", "2", "00") || command == null
                 return Interpretation(
                     matched = answers && command != null,
                     values = mapOf(STATE to state),
@@ -216,10 +237,17 @@ object ChuangoG5 : Driver {
         }
     }
 
-    private fun status(lines: List<String>): Interpretation {
+    /** Lines like "Volume sirena: 2", "Ritardo singola zona: 8sec": the second half of a status. */
+    private fun isStatusDetails(lines: List<String>): Boolean =
+        lines.size >= 3 && lines.all { STATUS_LINE.matches(it) } &&
+            lines.count { l -> STATUS_WORDS.any { it in l.lowercase() } } >= 3
+
+    private val STATUS_LINE = Regex("""[^:]+:\s*\S*\d\S*""")
+    private val STATUS_WORDS = listOf("delay", "ritardo", "volume", "siren", "password", "codice")
+
+    private fun status(armLine: String?, rest: List<String>): Interpretation {
         val values = mutableMapOf<String, String>()
-        armState(lines[0])?.let { values[STATE] = it }
-        val rest = lines.drop(1)
+        armLine?.let { line -> armState(line)?.let { values[STATE] = it } }
         val positional = listOf("entryDelay", "zoneDelay", "sirenVolume", "sirenTime", "password")
         rest.forEachIndexed { i, line ->
             val colon = line.lastIndexOf(':')
@@ -237,7 +265,8 @@ object ChuangoG5 : Driver {
             else Regex("""\d+""").find(raw)?.value
             if (!value.isNullOrEmpty()) values[key] = value
         }
-        return Interpretation(values = values, refreshed = setOf(Device.STATUS, "delays", "siren", "password"))
+        val refreshed = setOf("delays", "siren", "password") + if (armLine != null) setOf(Device.STATUS) else emptySet()
+        return Interpretation(values = values, refreshed = refreshed)
     }
 
     /** The arm state a line reports, in English or Italian (and a few other languages). */

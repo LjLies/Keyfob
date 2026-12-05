@@ -205,6 +205,7 @@ private fun <T> Choice(title: String, options: List<Pair<T, String>>, selected: 
                     ListItem(
                         headlineContent = { Text(label) },
                         leadingContent = { RadioButton(selected = value == selected, onClick = null) },
+        colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                         modifier = Modifier.selectable(selected = value == selected) { onPick(value); onDismiss() },
                     )
                 }

@@ -57,8 +57,12 @@ class ScreenshotTest {
             saveDevice(Device("a", DeviceType.ALARM, ChuangoG5.id, "Casa", "+39 333 1111111"))
             saveDevice(Device("t", DeviceType.THERMOSTAT, VemerThermoGsm.id, "Termostato montagna", "+39 333 2222222", pin = "1234"))
             now -= 3 * 60 * 60_000
+            command("a", AlarmCommands.ARM)
+            onSmsReceived("3331111111", "Sistema attivato.")
             command("a", AlarmCommands.STATUS)
-            onSmsReceived("3331111111", "System armed\nEntry and exit delay time: 30sec\nSingle zone delay time: 30sec\nSiren volume: 2\nSiren ringing time: 3min\nDisarm password: 1234")
+            onSmsReceived("3331111111", "Sistema attivato.")
+            onSmsReceived("3331111111", "Ritardo entrata e uscita: 30sec\nRitardo singola zona: 30sec\nVolume sirena: 2\nDurata suono sirena: 3min\nDisattiva password: 1234")
+            writeGroup("a", ChuangoG5.groups.first { it.id == "siren" }, mapOf("sirenVolume" to "1", "sirenTime" to "3"))
             command("t", ThermostatCommands.INFO)
             onSmsReceived("3332222222", "INT=18.9°C (REG)\nEXT=4.5°C\nRELE=ACCESO (RISC)\nALIMENTAZIONE=SI\nGSM=80%\nN SIM=3332222222\n05.12.26\n14:55:23")
             onSmsReceived("3332222222", "TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=4.5 C)")
@@ -76,7 +80,7 @@ class ScreenshotTest {
         compose.setContent { TextRemoteTheme(dark = dark) { content() } }
         compose.mainClock.advanceTimeBy(500)
         if (click != null) {
-            compose.onNodeWithText(click).performClick()
+            compose.onNodeWithText(click, useUnmergedTree = true).performClick()
             compose.waitForIdle()
         }
         compose.waitForIdle()
@@ -115,6 +119,30 @@ class ScreenshotTest {
     @Test fun edit() = shoot("edit") { EditDeviceScreen(repo.device("t"), null, nav(), repo, perms) }
 
     @Test fun messages() = shoot("messages") { MessagesScreen(repo.device("t")!!, repo.log.value, nav(), repo) }
+
+    @Test fun alarmMessages() = shoot("alarm-messages") { MessagesScreen(repo.device("a")!!, repo.log.value, nav(), repo) }
+
+    @Test fun addDialog() = shoot("add-dialog", dark = true, click = "Add device") {
+        HomeScreen(repo.devices.value, repo.log.value, nav(), perms, repo)
+    }
+
+    @Test fun editNew() = shoot("edit-new") { EditDeviceScreen(null, DeviceType.THERMOSTAT, nav(), repo, perms) }
+
+    @Test @Config(qualifiers = "it-w411dp-h891dp-xhdpi")
+    fun homeIt() = shoot("home-it") { HomeScreen(repo.devices.value, repo.log.value, nav(), perms, repo) }
+
+    @Test @Config(qualifiers = "it-w411dp-h891dp-xhdpi")
+    fun alarmIt() = shoot("alarm-it") { AlarmScreen(repo.device("a")!!, repo.log.value, nav(), repo) }
+
+    @Test @Config(qualifiers = "it-w411dp-h891dp-xhdpi")
+    fun alarmMessagesIt() = shoot("alarm-messages-it") { MessagesScreen(repo.device("a")!!, repo.log.value, nav(), repo) }
+
+    @Test @Config(qualifiers = "it-w411dp-h891dp-xhdpi")
+    fun alarmDarkIt() = shoot("alarm-dark-it", dark = true) { AlarmScreen(repo.device("a")!!, repo.log.value, nav(), repo) }
+
+    @Test fun thermostatSettings() = shoot("thermostat-settings", click = "Night setback") {
+        DeviceSettingsScreen(repo.device("t")!!, repo.log.value, nav(), repo)
+    }
 
     @Test fun lock() = shoot("lock") { LockScreen("TextRemote is locked", { false }, onBiometric = {}, submitLabel = "Unlock") }
 

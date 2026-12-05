@@ -95,7 +95,7 @@
     <string name="alarm_call_confirm">L\'antifurto chiamerà questo telefono tra poco.</string>
 
     <!-- Chuango G5 -->
-    <string name="g5_setup_note">Inserisci una SIM con la richiesta del PIN disattivata e senza segreteria. Solo i numeri memorizzati nell\'antifurto (Numeri da chiamare) possono cambiarne le impostazioni: aggiungi prima questo telefono lì. L\'antifurto risponde nella sua lingua: TextRemote capisce meglio l\'italiano e l\'inglese.\n\nPer cambiare un\'impostazione, l\'antifurto manda prima i valori attuali, che TextRemote modifica e rimanda: il primo cambio di ogni impostazione può richiedere due SMS.</string>
+    <string name="g5_setup_note">Inserisci una SIM con la richiesta del PIN disattivata e senza segreteria. Solo i numeri memorizzati nell\'antifurto (Numeri da chiamare) possono cambiarne le impostazioni: aggiungi prima questo telefono lì. L\'antifurto risponde nella sua lingua: TextRemote capisce meglio l\'italiano e l\'inglese.\n\nPer cambiare un\'impostazione, l\'antifurto deve prima mandare i valori attuali, che TextRemote modifica e rimanda da sola: il primo cambio di ogni impostazione costa due SMS, i successivi uno.</string>
     <string name="g5_tel">Numeri da chiamare</string>
     <string name="g5_tel_summary">Chiamati quando scatta l\'allarme; possono anche cambiare le impostazioni</string>
     <string name="g5_sms">Numeri per gli SMS d\'allarme</string>
@@ -183,7 +183,9 @@
     <!-- Vemer Thermo GSM -->
     <string name="vemer_pin">Password</string>
     <string name="vemer_pin_help">La password di 4 cifre del termostato (1234 se non cambiata), inviata all\'inizio di ogni comando. Non serve se questo telefono è nella sua rubrica.</string>
-    <string name="vemer_setup_note">Inserisci una SIM con la richiesta del PIN disattivata e senza segreteria, e lascia il termostato in italiano: i suoi comandi sono parole nella sua lingua. Memorizza questo telefono nella sua rubrica (il primo numero: chiamalo dalla pagina GSM della programmazione avanzata), così potrà mandare qui gli allarmi.</string>
+    <string name="vemer_setup_note">Inserisci una SIM con la richiesta del PIN disattivata e senza segreteria. Memorizza questo telefono nella rubrica del termostato (il primo numero: chiamalo dalla pagina GSM della programmazione avanzata), così potrà mandare qui gli allarmi. Sono supportati solo i comandi in italiano e in inglese: se il termostato è in spagnolo, cambiane la lingua.</string>
+    <string name="vemer_language">Lingua del termostato</string>
+    <string name="vemer_language_help">Come impostata nella programmazione avanzata del termostato: i suoi comandi sono parole in quella lingua. Viene anche riconosciuta dalle sue risposte.</string>
     <string name="vemer_phonebook">Rubrica</string>
     <string name="vemer_phonebook_summary">Fino a 5 numeri che possono comandare il termostato senza password e riceverne gli allarmi. Uno squillo da uno di essi lo accende o lo spegne.</string>
     <string name="vemer_night">Riduzione notturna</string>
@@ -238,11 +240,17 @@
     <string name="not_read">Non ancora letto dal dispositivo</string>
     <string name="not_readable">Il dispositivo non lo comunica: è mostrato l\'ultimo valore inviato o ricevuto</string>
     <plurals name="read_from_device">
-        <item quantity="one">Leggi</item>
+        <item quantity="one">Leggi (1 SMS)</item>
         <item quantity="many">Leggi (%d SMS)</item>
         <item quantity="other">Leggi (%d SMS)</item>
     </plurals>
     <string name="maintenance">Manutenzione</string>
+    <plurals name="confirm_sms">
+        <item quantity="one">Verrà inviato 1 SMS.</item>
+        <item quantity="many">Verranno inviati %d SMS.</item>
+        <item quantity="other">Verranno inviati %d SMS.</item>
+    </plurals>
+    <string name="confirm_fetch">Al dispositivo vengono prima chieste le impostazioni attuali, che poi gli vengono rimandate modificate.</string>
     <string name="confirm_code_change">Se sbagli a scrivere il nuovo codice, potresti non riuscire più a comandare il dispositivo. Inviarlo?</string>
 
     <!-- Messaggi -->
@@ -252,6 +260,9 @@
     <string name="raw_hint">Scrivi un comando…</string>
     <string name="raw_confirm_title">Inviare a mano?</string>
     <string name="raw_confirm_text">“%s” viene inviato al dispositivo così com\'è, senza password.</string>
+    <string name="log_read">Lettura: %s</string>
+    <string name="log_write">Modifica: %s</string>
+    <string name="log_raw">Inviato a mano</string>
 
     <!-- Notifiche -->
     <string name="channel_alerts">Avvisi dei dispositivi</string>

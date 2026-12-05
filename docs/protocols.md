@@ -55,46 +55,57 @@ message for the next change. A zone's message is made from another zone's when n
 Messages the panel sends by itself are alerts: the zone's name for an alarm, tamper, low battery,
 power failure.
 
-**Assumed**: the panel's arm-state replies in Italian contain the words of
-`ChuangoG5.armState()` ("inserito", "disinserito", "casa"…). The English ones are from the
-manual. If the Italian wording is different, the state shows the reply as "not known" until it
-is added there.
+In Italian (seen on a real panel): `Sistema attivato.`, `Sistema disattivato.`, and the status
+as two messages, the state then `Ritardo entrata e uscita: 0sec`, `Ritardo singola zona: 8sec`,
+`Volume sirena: 2`, `Durata suono sirena: 9min`, `Disattiva password: …`. The driver accepts the
+status in one message or two.
+
+**Assumed**: the Italian reply to `2` (home mode) contains "casa" or "parzial" (see
+`ChuangoG5.armState()`). If it doesn't, the state shows as "not known" after it: send `2` and
+add the reply's wording there.
 
 ## Vemer Thermo GSM
 
 Commands are words in the thermostat's language, set on the device (Italian, English or
-Spanish). Only the Italian ones are documented, so the thermostat must stay in Italian. Each
-command may start with the 4-digit password (default 1234), which is required from numbers not
-in its phonebook. Several commands can share one SMS. Each reply repeats the command with `=`
+Spanish). The Italian and English ones are documented (the Italian manual came with the device;
+the English one is
+[is_ve715900_1_en.pdf](https://www.vemer.it/static/upload/is_/is_ve715900_1_en.pdf) on vemer.it);
+Spanish isn't supported. The language is chosen when setting the thermostat up, and recognized
+from its replies: `TERMO INFO` is the same in both, so the first update tells which it speaks.
+
+Each command may start with the 4-digit password (default 1234), which is required from numbers
+not in its phonebook. Several commands can share one SMS. Each reply repeats the command with `=`
 and the state.
 
-| SMS | Reply |
-|---|---|
-| `TERMO INFO` | `INT=20.1°C (REG)`, `EXT=-10.3°C` or `CONTATTO=APERTO`, `RELE=ACCESO (RISC)`, `ALIMENTAZIONE=SI`, `GSM=100%`, `N SIM=…`, date, time |
-| `TERMO ACCESO` / `TERMO SPENTO` | `TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=5.0 C)` / `TERMO=SPENTO (ANTIGELO=DISABILITATO)` |
-| `TERMO RISCALDAMENTO` / `TERMO CONDIZIONAMENTO` | `TERMO=RISCALDAMENTO` / `TERMO=CONDIZIONAMENTO` |
-| `TSET 18.0` | `TSET=18.0 °C (ESTATE)` |
-| `T0 5.5` / `T0 DISABILITATO` | `T0 ANTIGELO=05.5 °C` |
-| `NOTTE 3 22:10 6:30`, `NOTTE ON`, `NOTTE OFF`, `NOTTE 4` | `NOTTE=ON (-3C INI 22:10 END 6:30)` |
-| `RUBRICA`, `RUBRICA 2 3921234567 5 VUOTO` | `RUBRICA 1=… 2=VUOTO …` |
-| `INVIO ALLARME MINIMA\|MASSIMA\|ESTERNO\|ALIMENTAZIONE [1 3 …\|VUOTO]` | `ALLARME ESTERNO=1, 3, 4` |
-| `IMPOSTA ALLARME CONTATTO APERTO\|CHIUSO s` | |
-| `IMPOSTA ALLARME MINIMA\|MASSIMA INT\|EXT threshold hysteresis minutes` | |
-| `TESTO ALLARME ESTERNO text` (up to 24 characters) | |
-| `INOLTRA 1…5\|NESSUNO` | |
-| `PASSWORD 1234` | |
-| `TERMO NUMERO number` | `TERMO NUMERO= …` |
-| `OROLOGIO` | `OROLOGIO=01/07/2014 14.31` |
+| Italian | English | Reply (Italian / English) |
+|---|---|---|
+| `TERMO INFO` | `TERMO INFO` | `INT=20.1°C (REG)`, `EXT=-10.3°C` or `CONTATTO=APERTO` / `CONTACT OPEN`, `RELE=ACCESO (RISC)`, `ALIMENTAZIONE=SI` / `POWER=YES`, `GSM=100%`, `N SIM=…`, date, time |
+| `TERMO ACCESO` / `SPENTO` | `TERMO ON` / `OFF` | `TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=5.0 C)` / `TERMO=ON (…)`, `TERMO=SPENTO (ANTIGELO=DISABILITATO)` / `TERMO=OFF (ANTIFREEZE=DISABLED)` |
+| `TERMO RISCALDAMENTO` / `CONDIZIONAMENTO` | `TERMO HEATING` / `COOLING` | `TERMO=RISCALDAMENTO` / `TERMO=HEATING` |
+| `TSET 18.0` | `TSET 18.0` | `TSET=18.0 °C (ESTATE)` / `(SUMMER)` |
+| `T0 5.5`, `T0 DISABILITATO` | `T0 5.5`, `T0 DISABLED` | `T0 ANTIGELO=05.5 °C` / `T0 ANTIFREEZE=05.5 °C` |
+| `NOTTE 3 22:10 6:30`, `NOTTE ON`/`OFF` | `NIGHT 3 22:10 6:30`, `NIGHT ON`/`OFF` | `NOTTE=ON (-3C INI 22:10 END 6:30)` / `NIGHT=ON (…)` |
+| `RUBRICA [2 392… 5 VUOTO]` | `PHONEBOOK [2 392… 5 EMPTY]` | `RUBRICA 1=… 2=VUOTO …` / `PHONEBOOK 1=… 2=EMPTY …` |
+| `INVIO ALLARME MINIMA\|MASSIMA\|ESTERNO\|ALIMENTAZIONE [1 3\|VUOTO]` | `SEND ALARM MINIMUM\|MAXIMUM\|EXTERNAL\|POWER [1 3\|EMPTY]` | `ALLARME ESTERNO=1, 3, 4` / `EXTERNAL ALARM=1, 3, 4` |
+| `IMPOSTA ALLARME CONTATTO APERTO\|CHIUSO s` | `SET ALARM CONTACT OPEN\|CLOSED s` | |
+| `IMPOSTA ALLARME MINIMA\|MASSIMA INT\|EXT threshold hysteresis minutes` | `SET ALARM MINIMUM\|MAXIMUM …` | |
+| `TESTO ALLARME ESTERNO text` | `TEXT ALARM EXTERNAL text` | |
+| `INOLTRA 1…5\|NESSUNO` | `FORWARD 1…5\|NONE` | |
+| `PASSWORD 1234` | `PASSWORD 1234` | |
+| `TERMO NUMERO number` | `TERMO NUMBER number` | `TERMO NUMERO= …` / `TERMO NUMBER …` |
+| `OROLOGIO` | `CLOCK` | `OROLOGIO=01/07/2014 14.31` / `CLOCK=…` |
 
-Alerts: `ALLARME ALIMENTAZIONE=INTERROTTA (…)`, `FINE ALLARME ALIMENTAZIONE=RIPRISTINATA (…)`,
-temperature alarms, the external contact's text, and messages it doesn't understand that it
-forwards from the phone company.
+Alerts: `ALLARME ALIMENTAZIONE=INTERROTTA (…)` / `POWER ALARM=INTERRUPTED (…)`, `FINE ALLARME
+ALIMENTAZIONE=RIPRISTINATA (…)` / `END POWER ALARM=RESTORE (…)`, temperature alarms, the external
+contact's text, and messages it doesn't understand that it forwards from the phone company.
 
 **Assumed**:
 
-- The replies to `IMPOSTA ALLARME …` with no values (which report the current configuration)
-  have the probe, threshold, hysteresis and delay in the order of the command. The manual doesn't
-  show them.
+- The English info reply's relay line is `RELAY=…` (the English manual's example has none; the
+  Italian one has `RELE=ACCESO (RISC)`).
+- The replies to `IMPOSTA ALLARME …` / `SET ALARM …` with no values (which report the current
+  configuration) have the probe, threshold, hysteresis and delay in the order of the command. The
+  manuals don't show them.
 - Night setback and frost protection can't be read. The app shows what was last sent, or what a
   reply mentioned.
 - The reply to `PASSWORD`: once the thermostat replies to it, the new password is stored in the

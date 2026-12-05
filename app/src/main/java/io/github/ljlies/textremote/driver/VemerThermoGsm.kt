@@ -22,10 +22,14 @@ import java.util.Locale
 /**
  * Vemer Thermo GSM thermostat.
  *
- * Commands are words in the thermostat's language, set on the thermostat itself: these are the
- * Italian ones (as in its manual and Vemer's app). Each can start with the thermostat's 4-digit
- * password, which is required from numbers that aren't in its phonebook. Replies repeat the
- * command with "=" and the current state: "TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=5.0 C)".
+ * Commands are words in the language set on the thermostat itself (Italian, English or
+ * Spanish): the Italian and English ones are here, from its manuals. Each can start with the
+ * thermostat's 4-digit password, which is required from numbers that aren't in its phonebook.
+ * Replies repeat the command with "=" and the current state:
+ * "TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=5.0 C)", "TERMO=ON (...)".
+ *
+ * The language is chosen when setting the thermostat up, and corrected from its replies: "TERMO
+ * INFO" is the same in both, so the first update tells which one it speaks.
  */
 object VemerThermoGsm : Driver {
     override val id = "vemer_thermo_gsm"
@@ -35,6 +39,7 @@ object VemerThermoGsm : Driver {
     override val pinHelp = R.string.vemer_pin_help
     override val setupNote = R.string.vemer_setup_note
 
+    const val LANGUAGE = "lang"
     const val NIGHT_DELTA = "nightDelta"
     const val NIGHT_START = "nightStart"
     const val NIGHT_END = "nightEnd"
@@ -42,10 +47,55 @@ object VemerThermoGsm : Driver {
     const val FROST_TEMP = "frostTemp"
     const val SIM = "simNumber"
 
+    /** The words of the commands, in one of the thermostat's languages. */
+    private class Words(
+        val on: String, val off: String, val heat: String, val cool: String,
+        val night: String, val clock: String, val disabled: String,
+        val phonebook: String, val empty: String,
+        val sendAlarm: String, val setAlarm: String, val textAlarmExternal: String,
+        val min: String, val max: String, val external: String, val power: String,
+        val contact: String, val open: String, val closed: String,
+        val forward: String, val none: String, val number: String,
+    )
+
+    private val ITALIAN = Words(
+        on = "ACCESO", off = "SPENTO", heat = "RISCALDAMENTO", cool = "CONDIZIONAMENTO",
+        night = "NOTTE", clock = "OROLOGIO", disabled = "DISABILITATO",
+        phonebook = "RUBRICA", empty = "VUOTO",
+        sendAlarm = "INVIO ALLARME", setAlarm = "IMPOSTA ALLARME", textAlarmExternal = "TESTO ALLARME ESTERNO",
+        min = "MINIMA", max = "MASSIMA", external = "ESTERNO", power = "ALIMENTAZIONE",
+        contact = "CONTATTO", open = "APERTO", closed = "CHIUSO",
+        forward = "INOLTRA", none = "NESSUNO", number = "NUMERO",
+    )
+
+    private val ENGLISH = Words(
+        on = "ON", off = "OFF", heat = "HEATING", cool = "COOLING",
+        night = "NIGHT", clock = "CLOCK", disabled = "DISABLED",
+        phonebook = "PHONEBOOK", empty = "EMPTY",
+        sendAlarm = "SEND ALARM", setAlarm = "SET ALARM", textAlarmExternal = "TEXT ALARM EXTERNAL",
+        min = "MINIMUM", max = "MAXIMUM", external = "EXTERNAL", power = "POWER",
+        contact = "CONTACT", open = "OPEN", closed = "CLOSED",
+        forward = "FORWARD", none = "NONE", number = "NUMBER",
+    )
+
+    private fun words(device: Device) = if (device.values[LANGUAGE] == "en") ENGLISH else ITALIAN
+
     private val CELSIUS = R.string.unit_celsius
 
     private val PROBES = listOf(Option("INT", R.string.vemer_probe_int), Option("EXT", R.string.vemer_probe_ext))
-    private val SOURCES = listOf("MINIMA" to "rcptMin", "MASSIMA" to "rcptMax", "ESTERNO" to "rcptExt", "ALIMENTAZIONE" to "rcptPower")
+
+    /** The alarm sources, with the value key of their recipients. */
+    private enum class Source(val key: String) {
+        MIN("rcptMin"), MAX("rcptMax"), EXTERNAL("rcptExt"), POWER("rcptPower");
+
+        fun word(w: Words) = when (this) { MIN -> w.min; MAX -> w.max; EXTERNAL -> w.external; POWER -> w.power }
+    }
+
+    override val setupFields = listOf(
+        ChoiceField(LANGUAGE, R.string.vemer_language, listOf(
+            Option("it", R.string.lang_it), Option("en", R.string.lang_en),
+        )),
+    )
 
     override val groups = listOf(
         SettingGroup("phonebook", R.string.vemer_phonebook, R.string.vemer_phonebook_summary,
@@ -72,7 +122,7 @@ object VemerThermoGsm : Driver {
         )),
         SettingGroup("contact", R.string.vemer_contact, R.string.vemer_contact_summary, listOf(
             ChoiceField("contactState", R.string.vemer_contact_state, listOf(
-                Option("APERTO", R.string.vemer_contact_open), Option("CHIUSO", R.string.vemer_contact_closed),
+                Option("open", R.string.vemer_contact_open), Option("closed", R.string.vemer_contact_closed),
             )),
             NumberField("contactDelay", R.string.vemer_contact_delay, 0.0, 600.0, 5.0, unit = R.string.unit_seconds),
             TextField("contactText", R.string.vemer_contact_text, maxLength = 24),
@@ -85,7 +135,7 @@ object VemerThermoGsm : Driver {
         )),
         SettingGroup("forward", R.string.vemer_forward, R.string.vemer_forward_summary, listOf(
             ChoiceField("forward", R.string.vemer_forward_to,
-                listOf(Option("NESSUNO", R.string.vemer_forward_none)) +
+                listOf(Option("none", R.string.vemer_forward_none)) +
                     (1..5).map { Option("$it", R.string.vemer_forward_n, it) }),
         )),
         SettingGroup("sim", R.string.vemer_sim, R.string.vemer_sim_summary,
@@ -99,100 +149,145 @@ object VemerThermoGsm : Driver {
         MaintenanceAction("clock", R.string.vemer_clock, R.string.vemer_clock_desc),
     )
 
-    private val COMMANDS = mapOf(
-        ThermostatCommands.INFO to "TERMO INFO",
-        ThermostatCommands.ON to "TERMO ACCESO",
-        ThermostatCommands.OFF to "TERMO SPENTO",
-        ThermostatCommands.HEAT to "TERMO RISCALDAMENTO",
-        ThermostatCommands.COOL to "TERMO CONDIZIONAMENTO",
-        ThermostatCommands.NIGHT_ON to "NOTTE ON",
-        ThermostatCommands.NIGHT_OFF to "NOTTE OFF",
-        "clock" to "OROLOGIO",
+    private val ACTIONS = setOf(
+        ThermostatCommands.INFO, ThermostatCommands.ON, ThermostatCommands.OFF, ThermostatCommands.HEAT,
+        ThermostatCommands.COOL, ThermostatCommands.NIGHT_ON, ThermostatCommands.NIGHT_OFF,
+        ThermostatCommands.SETPOINT, "clock",
     )
 
-    override fun supports(key: String) = key in COMMANDS || key == ThermostatCommands.SETPOINT
+    override fun supports(key: String) = key in ACTIONS
+
+    override fun label(command: String): CommandLabel? {
+        val title = { id: String -> groups.first { it.id == id }.title }
+        val read = CommandLabel.Kind.READ
+        val write = CommandLabel.Kind.WRITE
+        return when {
+            command == ThermostatCommands.INFO -> CommandLabel(R.string.thermo_refresh)
+            command == ThermostatCommands.ON -> CommandLabel(R.string.thermo_turn_on)
+            command == ThermostatCommands.OFF -> CommandLabel(R.string.thermo_turn_off)
+            command == ThermostatCommands.HEAT -> CommandLabel(R.string.thermo_heating)
+            command == ThermostatCommands.COOL -> CommandLabel(R.string.thermo_cooling)
+            command == ThermostatCommands.SETPOINT -> CommandLabel(R.string.thermo_target, write)
+            command == ThermostatCommands.NIGHT_ON || command == ThermostatCommands.NIGHT_OFF || command == "night" ->
+                CommandLabel(title("night"), write)
+            command == "clock" -> CommandLabel(R.string.vemer_clock)
+            command == "readPhonebook" -> CommandLabel(title("phonebook"), read)
+            command == "phonebook" -> CommandLabel(title("phonebook"), write)
+            command == "readMin" || command == "readMax" -> CommandLabel(title("tempAlarms"), read)
+            command == "setMin" || command == "setMax" -> CommandLabel(title("tempAlarms"), write)
+            command == "readContact" -> CommandLabel(title("contact"), read)
+            command == "setContact" || command == "contactText" -> CommandLabel(title("contact"), write)
+            command.startsWith("readRcpt") -> CommandLabel(title("recipients"), read)
+            command.startsWith("rcpt") -> CommandLabel(title("recipients"), write)
+            command == "frost" -> CommandLabel(title("frost"), write)
+            command == "forward" -> CommandLabel(title("forward"), write)
+            command == "sim" -> CommandLabel(title("sim"), write)
+            command.startsWith("password") -> CommandLabel(title("password"), write)
+            else -> null
+        }
+    }
 
     private fun out(device: Device, text: String, command: String) =
         Outgoing(if (device.pin.isNotBlank()) "${device.pin.trim()} $text" else text, command)
 
     override fun command(device: Device, key: String, arg: String?): Outgoing? {
-        if (key == ThermostatCommands.SETPOINT) {
-            val t = arg?.toDoubleOrNull() ?: return null
-            return out(device, "TSET ${decimal(t.coerceIn(2.0, 50.0))}", key)
+        val w = words(device)
+        val text = when (key) {
+            ThermostatCommands.INFO -> "TERMO INFO"
+            ThermostatCommands.ON -> "TERMO ${w.on}"
+            ThermostatCommands.OFF -> "TERMO ${w.off}"
+            ThermostatCommands.HEAT -> "TERMO ${w.heat}"
+            ThermostatCommands.COOL -> "TERMO ${w.cool}"
+            ThermostatCommands.NIGHT_ON -> "${w.night} ON"
+            ThermostatCommands.NIGHT_OFF -> "${w.night} OFF"
+            "clock" -> w.clock
+            ThermostatCommands.SETPOINT -> {
+                val t = arg?.toDoubleOrNull() ?: return null
+                "TSET ${decimal(t.coerceIn(2.0, 50.0))}"
+            }
+            else -> return null
         }
-        return COMMANDS[key]?.let { out(device, it, key) }
+        return out(device, text, key)
     }
 
-    override fun read(device: Device, group: SettingGroup): List<Outgoing> = when (group.id) {
-        "phonebook" -> listOf(out(device, "RUBRICA", "phonebook"))
-        "tempAlarms" -> listOf(
-            out(device, "IMPOSTA ALLARME MINIMA", "readMin"),
-            out(device, "IMPOSTA ALLARME MASSIMA", "readMax"),
-        )
-        "contact" -> listOf(out(device, "IMPOSTA ALLARME CONTATTO", "readContact"))
-        "recipients" -> SOURCES.map { (word, key) -> out(device, "INVIO ALLARME $word", key) }
-        // Reported by the info message
-        "sim" -> listOf(out(device, "TERMO INFO", ThermostatCommands.INFO))
-        // No command reads these: they're known from what was sent, and from replies that
-        // mention them
-        else -> emptyList()
+    override fun read(device: Device, group: SettingGroup): List<Outgoing> {
+        val w = words(device)
+        return when (group.id) {
+            "phonebook" -> listOf(out(device, w.phonebook, "readPhonebook"))
+            "tempAlarms" -> listOf(
+                out(device, "${w.setAlarm} ${w.min}", "readMin"),
+                out(device, "${w.setAlarm} ${w.max}", "readMax"),
+            )
+            "contact" -> listOf(out(device, "${w.setAlarm} ${w.contact}", "readContact"))
+            "recipients" -> Source.entries.map {
+                out(device, "${w.sendAlarm} ${it.word(w)}", "read" + it.key.replaceFirstChar { c -> c.uppercase() })
+            }
+            // Reported by the info message
+            "sim" -> listOf(out(device, "TERMO INFO", ThermostatCommands.INFO))
+            // No command reads these: they're known from what was sent, and from replies that
+            // mention them
+            else -> emptyList()
+        }
     }
 
     override fun write(device: Device, group: SettingGroup, values: Map<String, String>): WritePlan {
+        val w = words(device)
         fun changed(vararg keys: String) = keys.any { (values[it] ?: "") != (device.values[it] ?: "") }
         fun v(key: String) = values[key] ?: ""
+        fun phone(number: String) = number.filter { it.isDigit() || it == '+' }.ifEmpty { w.empty }
         val send = mutableListOf<Outgoing>()
         when (group.id) {
             "phonebook" -> {
-                val parts = (1..5).filter { changed("ph$it") }
-                    .joinToString(" ") { "$it ${Phone(v("ph$it"))}" }
-                if (parts.isNotEmpty()) send += out(device, "RUBRICA $parts", "phonebook")
+                val parts = (1..5).filter { changed("ph$it") }.joinToString(" ") { "$it ${phone(v("ph$it"))}" }
+                if (parts.isNotEmpty()) send += out(device, "${w.phonebook} $parts", "phonebook")
             }
             "night" -> if (changed(NIGHT, NIGHT_DELTA, NIGHT_START, NIGHT_END)) {
                 send += if (v(NIGHT) == "on") {
                     val delta = v(NIGHT_DELTA).toDoubleOrNull()
                     if (delta != null && v(NIGHT_START).isNotEmpty() && v(NIGHT_END).isNotEmpty())
-                        out(device, "NOTTE ${decimal(delta, trim = true)} ${v(NIGHT_START)} ${v(NIGHT_END)}", "night")
-                    else out(device, "NOTTE ON", ThermostatCommands.NIGHT_ON)
-                } else out(device, "NOTTE OFF", ThermostatCommands.NIGHT_OFF)
+                        out(device, "${w.night} ${decimal(delta, trim = true)} ${v(NIGHT_START)} ${v(NIGHT_END)}", "night")
+                    else out(device, "${w.night} ON", ThermostatCommands.NIGHT_ON)
+                } else out(device, "${w.night} OFF", ThermostatCommands.NIGHT_OFF)
             }
             "frost" -> if (changed(FROST, FROST_TEMP)) {
                 val t = v(FROST_TEMP).toDoubleOrNull()
                 send += if (v(FROST) == "on" && t != null) out(device, "T0 ${decimal(t)}", "frost")
-                else out(device, "T0 DISABILITATO", "frost")
+                else out(device, "T0 ${w.disabled}", "frost")
             }
             "tempAlarms" -> {
-                for ((word, p) in listOf("MINIMA" to "min", "MASSIMA" to "max")) {
+                for ((word, p) in listOf(w.min to "min", w.max to "max")) {
                     if (!changed("${p}Probe", "${p}Threshold", "${p}Hyst", "${p}Delay")) continue
                     val probe = v("${p}Probe").ifEmpty { "INT" }
                     val threshold = v("${p}Threshold").toDoubleOrNull() ?: continue
                     val hyst = v("${p}Hyst").toDoubleOrNull() ?: 1.0
                     val delay = v("${p}Delay").toDoubleOrNull()?.toInt() ?: 0
                     send += out(device,
-                        "IMPOSTA ALLARME $word $probe ${decimal(threshold, trim = true)} ${decimal(hyst, trim = true)} $delay",
-                        "set$word")
+                        "${w.setAlarm} $word $probe ${decimal(threshold, trim = true)} ${decimal(hyst, trim = true)} $delay",
+                        "set" + p.replaceFirstChar { it.uppercase() })
                 }
             }
             "contact" -> {
                 if (changed("contactState", "contactDelay")) {
-                    val state = v("contactState").ifEmpty { "CHIUSO" }
+                    val state = if (v("contactState") == "open") w.open else w.closed
                     val delay = v("contactDelay").toDoubleOrNull()?.toInt() ?: 0
-                    send += out(device, "IMPOSTA ALLARME CONTATTO $state $delay", "setContact")
+                    send += out(device, "${w.setAlarm} ${w.contact} $state $delay", "setContact")
                 }
                 if (changed("contactText") && v("contactText").isNotBlank()) {
-                    send += out(device, "TESTO ALLARME ESTERNO ${v("contactText").take(24)}", "contactText")
+                    send += out(device, "${w.textAlarmExternal} ${v("contactText").take(24)}", "contactText")
                 }
             }
-            "recipients" -> for ((word, key) in SOURCES) {
-                if (!changed(key)) continue
-                val slots = v(key).split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 1..5 }.sorted()
-                send += out(device, "INVIO ALLARME $word ${if (slots.isEmpty()) "VUOTO" else slots.joinToString(" ")}", key)
+            "recipients" -> for (source in Source.entries) {
+                if (!changed(source.key)) continue
+                val slots = v(source.key).split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it in 1..5 }.sorted()
+                send += out(device,
+                    "${w.sendAlarm} ${source.word(w)} ${if (slots.isEmpty()) w.empty else slots.joinToString(" ")}",
+                    source.key)
             }
             "forward" -> if (changed("forward") && v("forward").isNotEmpty()) {
-                send += out(device, "INOLTRA ${v("forward")}", "forward")
+                send += out(device, "${w.forward} ${if (v("forward") == "none") w.none else v("forward")}", "forward")
             }
             "sim" -> if (changed(SIM) && v(SIM).isNotBlank()) {
-                send += out(device, "TERMO NUMERO ${Phone(v(SIM))}", "sim")
+                send += out(device, "TERMO ${w.number} ${phone(v(SIM))}", "sim")
             }
             "password" -> {
                 val p = v("newPassword")
@@ -204,12 +299,6 @@ object VemerThermoGsm : Driver {
 
     override fun complete(device: Device, command: String, values: Map<String, String>, template: String): Outgoing? = null
 
-    @Suppress("FunctionName")
-    private fun Phone(number: String): String {
-        val n = number.filter { it.isDigit() || it == '+' }
-        return n.ifEmpty { "VUOTO" }
-    }
-
     /** "20.5", with a point whatever the phone's language; [trim]: "3" rather than "3.0". */
     internal fun decimal(value: Double, trim: Boolean = false): String {
         val s = String.format(Locale.ROOT, "%.1f", value)
@@ -218,51 +307,63 @@ object VemerThermoGsm : Driver {
 
     private fun num(s: String) = s.replace(',', '.').toDoubleOrNull()?.let { decimal(it) }
 
-    // Patterns of the replies (upper case)
-    private val NUMBER = """(-?\d+(?:[.,]\d+)?)"""
-    private val RE_POWER = Regex("""\bTERMO\s*=\s*(ACCESO|SPENTO)""")
-    private val RE_MODE = Regex("""\bTERMO\s*=\s*(RISCALDAMENTO|CONDIZIONAMENTO)""")
+    // Patterns of the replies (upper case), in both languages
+    private const val NUMBER = """(-?\d+(?:[.,]\d+)?)"""
+    private val RE_POWER = Regex("""\bTERMO\s*=\s*"?(ACCESO|SPENTO|ON|OFF)\b""")
+    private val RE_MODE = Regex("""\bTERMO\s*=\s*"?(RISCALDAMENTO|CONDIZIONAMENTO|HEATING|COOLING)""")
     private val RE_SET = Regex("""\bT?SET\s*=\s*$NUMBER""")
-    private val RE_SEASON = Regex("""\((ESTATE|INVERNO)\)""")
+    private val RE_SEASON = Regex("""\((ESTATE|INVERNO|SUMMER|WINTER)\)""")
     private val RE_INT = Regex("""\bT?INT\s*=\s*$NUMBER""")
     private val RE_EXT = Regex("""\bT?EXT\s*=\s*$NUMBER""")
-    private val RE_CONTACT = Regex("""\bCONTATTO\s*=\s*(APERTO|CHIUSO)""")
-    private val RE_RELAY = Regex("""\bRELE\s*=\s*(ACCESO|SPENTO)(?:\s*\((RISC|COND)\w*\))?""")
-    private val RE_MAINS = Regex("""\bALIMENTAZIONE\s*=\s*(SI|NO|INTERROTTA|RIPRISTINATA)""")
+    private val RE_CONTACT = Regex("""\bCONTA(?:TTO|CT)\s*=?\s*(APERTO|CHIUSO|OPEN|CLOSED)\b""")
+    private val RE_RELAY = Regex("""\b(?:RELE|RELAY)\s*=\s*(ACCESO|SPENTO|ON|OFF)(?:\s*\((RISC|COND|HEAT|COOL)\w*\))?""")
+    private val RE_MAINS = Regex("""\b(?:ALIMENTAZIONE|POWER)(?:\s+ALARM)?\s*=\s*(SI|NO|YES|INTERROTTA|RIPRISTINATA|INTERRUPTED|RESTORED?)\b""")
     private val RE_GSM = Regex("""\bGSM\s*=\s*(\d+)\s*%""")
     private val RE_SIM = Regex("""\bN\.?\s*SIM\s*=\s*(\+?\d+)""")
-    private val RE_NUMBER = Regex("""\bTERMO\s+NUMERO\s*=\s*(\+?\d+)""")
-    private val RE_FROST = Regex("""\bANTIGELO\s*=\s*(DISABILITATO|$NUMBER)""")
-    private val RE_NIGHT = Regex("""\bNOTTE\s*=\s*(ON|OFF)(?:\s*\(\s*-?\s*$NUMBER\s*°?\s*C?\s*INI\s*(\d{1,2}[:.]\d{2})\s*END\s*(\d{1,2}[:.]\d{2})\s*\))?""")
+    private val RE_NUMBER = Regex("""\bTERMO\s+NUM(?:ERO|BER)\s*=?\s*(\+?\d+)""")
+    private val RE_FROST = Regex("""\b(?:ANTIGELO|ANTIFREEZE)\s*=\s*(DISABILITATO|DISABLED|$NUMBER)""")
+    private val RE_NIGHT = Regex("""\b(?:NOTTE|NIGHT)\s*=\s*(ON|OFF)(?:\s*\(\s*-?\s*$NUMBER\s*°?\s*C?\s*INI\s*(\d{1,2}[:.]\d{2})\s*END\s*(\d{1,2}[:.]\d{2})\s*\))?""")
     private val RE_DATE = Regex("""\b(\d{2})[./](\d{2})[./](\d{2,4})\b""")
     private val RE_TIME = Regex("""\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b""")
-    private val RE_CLOCK = Regex("""\bOROLOGIO\s*=\s*(.+)""")
-    private val RE_BOOK = Regex("""\b([1-5])\s*=\s*(\+?\d+|VUOTO)""")
-    private val RE_RCPT = Regex("""\bALLARME\s+(MINIMA|MASSIMA|ESTERNO|ALIMENTAZIONE)\s*=\s*((?:\d\s*,?\s*)+|VUOTO|NESSUNO)\s*$""")
-    private val RE_ALARM_CFG = Regex("""\b(MINIMA|MASSIMA)\b\D*?\b(INT|EXT)\b\s*=?\s*$NUMBER\D+$NUMBER\D+(\d+)""")
-    private val RE_CONTACT_CFG = Regex("""\bCONTATTO\b\s*=?\s*(APERTO|CHIUSO)\D*(\d+)""")
+    private val RE_CLOCK = Regex("""\b(?:OROLOGIO|CLOCK)\s*=\s*(.+)""")
+    private val RE_BOOK = Regex("""\b([1-5])\s*=\s*(\+?\d+|VUOTO|EMPTY)""")
+    private const val RCPT_VALUE = """((?:\d\s*,?\s*)+|VUOTO|NESSUNO|EMPTY|NONE)\s*$"""
+    // "ALLARME ESTERNO=1, 3" in Italian, "EXTERNAL ALARM=1, 3" in English
+    private val RE_RCPT_IT = Regex("""\bALLARME\s+(MINIMA|MASSIMA|ESTERNO|ALIMENTAZIONE)\s*=\s*$RCPT_VALUE""")
+    private val RE_RCPT_EN = Regex("""\b(MINIMUM|MAXIMUM|EXTERNAL|POWER)\s+ALARM\s*=\s*$RCPT_VALUE""")
+    private val RE_ALARM_CFG = Regex("""\b(MINIMA|MASSIMA|MINIMUM|MAXIMUM)\b\D*?\b(INT|EXT)\b\s*=?\s*$NUMBER\D+$NUMBER\D+(\d+)""")
+    private val RE_CONTACT_CFG = Regex("""\bCONTA(?:TTO|CT)\b\s*=?\s*(APERTO|CHIUSO|OPEN|CLOSED)\D*(\d+)""")
+    // Words only one of the languages has, to tell which the thermostat speaks
+    private val ITALIAN_WORDS = Regex("""\b(ACCESO|SPENTO|RISCALDAMENTO|CONDIZIONAMENTO|RUBRICA|ALIMENTAZIONE|NOTTE|OROLOGIO|ANTIGELO|ESTATE|INVERNO|RELE|CONTATTO)\b""")
+    private val ENGLISH_WORDS = Regex("""\bTERMO\s*=\s*"?(ON|OFF)\b|\b(HEATING|COOLING|PHONEBOOK|NIGHT|CLOCK|ANTIFREEZE|SUMMER|WINTER|RELAY|CONTACT)\b|\bPOWER\s*=""")
+
+    private val EMPTY_WORDS = setOf("VUOTO", "NESSUNO", "EMPTY", "NONE")
 
     override fun interpret(device: Device, text: String, command: String?): Interpretation {
         val t = text.trim().uppercase()
         val values = mutableMapOf<String, String>()
         val refreshed = mutableSetOf<String>()
 
-        RE_POWER.find(t)?.let { values[POWER] = if (it.groupValues[1] == "ACCESO") "on" else "off" }
-        RE_MODE.find(t)?.let { values[MODE] = if (it.groupValues[1] == "RISCALDAMENTO") "heat" else "cool" }
-        RE_SEASON.find(t)?.let { values[MODE] = if (it.groupValues[1] == "INVERNO") "heat" else "cool" }
+        when {
+            ITALIAN_WORDS.containsMatchIn(t) -> values[LANGUAGE] = "it"
+            ENGLISH_WORDS.containsMatchIn(t) -> values[LANGUAGE] = "en"
+        }
+        RE_POWER.find(t)?.let { values[POWER] = if (it.groupValues[1] in setOf("ACCESO", "ON")) "on" else "off" }
+        RE_MODE.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("RISCALDAMENTO", "HEATING")) "heat" else "cool" }
+        RE_SEASON.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("INVERNO", "WINTER")) "heat" else "cool" }
         RE_SET.find(t)?.let { m -> num(m.groupValues[1])?.let { values[SET] = it } }
         RE_INT.find(t)?.let { m -> num(m.groupValues[1])?.let { values[INSIDE] = it } }
         RE_EXT.find(t)?.let { m -> num(m.groupValues[1])?.let { values[OUTSIDE] = it } }
-        RE_CONTACT.find(t)?.let { values[CONTACT] = if (it.groupValues[1] == "APERTO") "open" else "closed" }
+        RE_CONTACT.find(t)?.let { values[CONTACT] = if (it.groupValues[1] in setOf("APERTO", "OPEN")) "open" else "closed" }
         RE_RELAY.find(t)?.let {
-            values[RELAY] = if (it.groupValues[1] == "ACCESO") "on" else "off"
-            when (it.groupValues[2]) { "RISC" -> values[MODE] = "heat"; "COND" -> values[MODE] = "cool" }
+            values[RELAY] = if (it.groupValues[1] in setOf("ACCESO", "ON")) "on" else "off"
+            when (it.groupValues[2]) { "RISC", "HEAT" -> values[MODE] = "heat"; "COND", "COOL" -> values[MODE] = "cool" }
         }
-        RE_MAINS.find(t)?.let { values[MAINS] = if (it.groupValues[1] in setOf("SI", "RIPRISTINATA")) "yes" else "no" }
+        RE_MAINS.find(t)?.let { values[MAINS] = if (it.groupValues[1] in setOf("SI", "YES", "RIPRISTINATA", "RESTORE", "RESTORED")) "yes" else "no" }
         RE_GSM.find(t)?.let { values[SIGNAL] = it.groupValues[1] }
         (RE_NUMBER.find(t) ?: RE_SIM.find(t))?.let { values[SIM] = it.groupValues[1] }
         RE_FROST.find(t)?.let {
-            if (it.groupValues[1] == "DISABILITATO") values[FROST] = "off"
+            if (it.groupValues[1] in setOf("DISABILITATO", "DISABLED")) values[FROST] = "off"
             else { values[FROST] = "on"; num(it.groupValues[1])?.let { v -> values[FROST_TEMP] = v } }
         }
         RE_NIGHT.find(t)?.let {
@@ -286,29 +387,34 @@ object VemerThermoGsm : Driver {
         if (RE_POWER.containsMatchIn(t) && RE_SET.containsMatchIn(t)) refreshed += Device.STATUS
 
         // Phonebook
-        val isBook = t.startsWith("RUBRICA") || t.contains("RUBRICA ") && RE_BOOK.containsMatchIn(t)
-        if (isBook) {
-            for (m in RE_BOOK.findAll(t.substringAfter("RUBRICA"))) {
-                values["ph${m.groupValues[1]}"] = m.groupValues[2].let { if (it == "VUOTO") "" else it }
+        val book = listOf("RUBRICA", "PHONEBOOK").firstOrNull { t.startsWith(it) || t.contains("$it ") && RE_BOOK.containsMatchIn(t) }
+        if (book != null) {
+            for (m in RE_BOOK.findAll(t.substringAfter(book))) {
+                values["ph${m.groupValues[1]}"] = m.groupValues[2].let { if (it in EMPTY_WORDS) "" else it }
             }
             refreshed += "phonebook"
         }
 
-        // Alarm recipients ("ALLARME ESTERNO=1, 3, 4")
+        // Alarm recipients
         var isRecipients = false
         for (line in t.lines()) {
-            val m = RE_RCPT.find(line.trim()) ?: continue
-            val key = SOURCES.first { it.first == m.groupValues[1] }.second
-            values[key] = if (m.groupValues[2].trim() in setOf("VUOTO", "NESSUNO")) ""
+            val m = RE_RCPT_IT.find(line.trim()) ?: RE_RCPT_EN.find(line.trim()) ?: continue
+            val key = when (m.groupValues[1]) {
+                "MINIMA", "MINIMUM" -> Source.MIN
+                "MASSIMA", "MAXIMUM" -> Source.MAX
+                "ESTERNO", "EXTERNAL" -> Source.EXTERNAL
+                else -> Source.POWER
+            }.key
+            values[key] = if (m.groupValues[2].trim() in EMPTY_WORDS) ""
             else Regex("""\d""").findAll(m.groupValues[2]).joinToString(",") { it.value }
             isRecipients = true
         }
-        if (isRecipients && SOURCES.all { it.second in values || it.second in device.values }) refreshed += "recipients"
+        if (isRecipients && Source.entries.all { it.key in values || it.key in device.values }) refreshed += "recipients"
 
-        // Alarm configurations, asked for with IMPOSTA ALLARME ...
+        // Alarm configurations, asked for with IMPOSTA ALLARME ... / SET ALARM ...
         if (command == "readMin" || command == "readMax" || command == null) {
             RE_ALARM_CFG.find(t)?.let { m ->
-                val p = if (m.groupValues[1] == "MINIMA") "min" else "max"
+                val p = if (m.groupValues[1] in setOf("MINIMA", "MINIMUM")) "min" else "max"
                 values["${p}Probe"] = m.groupValues[2]
                 num(m.groupValues[3])?.let { values["${p}Threshold"] = it }
                 num(m.groupValues[4])?.let { values["${p}Hyst"] = it }
@@ -318,24 +424,28 @@ object VemerThermoGsm : Driver {
         }
         if (command == "readContact" || command == "setContact") {
             RE_CONTACT_CFG.find(t)?.let { m ->
-                values["contactState"] = m.groupValues[1]
+                values["contactState"] = if (m.groupValues[1] in setOf("APERTO", "OPEN")) "open" else "closed"
                 values["contactDelay"] = m.groupValues[2]
                 refreshed += "contact"
             }
         }
 
-        val error = "NON MODIFICAT" in t || "ERRORE" in t || "FUORI RANGE" in t || "NON RICONOSCIUT" in t
+        val error = listOf("NON MODIFICAT", "ERRORE", "FUORI RANGE", "NON RICONOSCIUT", "NOT MODIFIED", "OUT OF RANGE", "ERROR")
+            .any { it in t }
         // A message of its own: power failure, temperature or contact alarm, forwarded operator
         // messages. Recipients lists ("ALLARME ESTERNO=1, 3") are replies, not alarms.
         val event = !isRecipients && (t.contains("ALLARME") || t.contains("ALARM")) &&
-            !t.startsWith("IMPOSTA") && command?.startsWith("read") != true && command?.startsWith("set") != true
+            !t.startsWith("IMPOSTA") && !t.startsWith("SET ALARM") &&
+            command?.startsWith("read") != true && command?.startsWith("set") != true
 
-        val matched = command != null && !event && (values.isNotEmpty() || error || answers(command, t))
+        // The language alone isn't news
+        val learned = values.keys - LANGUAGE
+        val matched = command != null && !event && (learned.isNotEmpty() || error || answers(command, t))
         val newPin = command?.takeIf { it.startsWith("password:") && matched && !error }?.substringAfter(':')
-        val unknown = values.isEmpty() && !error && !matched
+        val unknown = learned.isEmpty() && !error && !matched
         return Interpretation(
             matched = matched,
-            values = if (error) emptyMap() else values,
+            values = if (error) values.filterKeys { it == LANGUAGE } else values,
             refreshed = refreshed,
             event = event || (command == null && unknown),
             error = error,
@@ -346,10 +456,10 @@ object VemerThermoGsm : Driver {
     /** Replies with nothing to learn from that still answer [command]. */
     private fun answers(command: String, t: String) = when {
         command.startsWith("password") -> "PASSWORD" in t
-        command == "contactText" -> "TESTO" in t || "ESTERNO" in t
-        command == "forward" -> "INOLTRA" in t
-        command == "setContact" || command == "readContact" -> "CONTATTO" in t
-        command.startsWith("setM") || command.startsWith("read") -> "ALLARME" in t
+        command == "contactText" -> listOf("TESTO", "TEXT", "ESTERNO", "EXTERNAL").any { it in t }
+        command == "forward" -> "INOLTRA" in t || "FORWARD" in t
+        command == "setContact" || command == "readContact" -> "CONTATTO" in t || "CONTACT" in t
+        command.startsWith("setM") || command.startsWith("read") -> "ALLARME" in t || "ALARM" in t
         else -> false
     }
 

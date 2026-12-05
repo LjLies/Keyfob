@@ -198,4 +198,82 @@ class DriverTest {
         assertEquals("1234 PASSWORD 5678", out.text)
         assertEquals("5678", VemerThermoGsm.interpret(thermo, "PASSWORD=5678", out.command).newPin)
     }
+
+    @Test
+    fun g5ItalianReplies() {
+        // As sent by a real panel set to Italian
+        assertEquals(AlarmCommands.ARMED, ChuangoG5.interpret(g5, "Sistema attivato.", "1").values[AlarmCommands.STATE])
+        assertEquals(AlarmCommands.DISARMED, ChuangoG5.interpret(g5, "Sistema disattivato.", "0").values[AlarmCommands.STATE])
+        // The status can come as two messages: the state, then the settings
+        val first = ChuangoG5.interpret(g5, "Sistema disattivato.", "00")
+        assertTrue(first.matched)
+        assertEquals(AlarmCommands.DISARMED, first.values[AlarmCommands.STATE])
+        val second = ChuangoG5.interpret(g5,
+            "Ritardo entrata e uscita: 0sec\nRitardo singola zona: 8sec\nVolume sirena: 2\nDurata suono sirena: 9min\nDisattiva password: 1234", null)
+        assertFalse(second.event)
+        assertEquals("0", second.values["entryDelay"])
+        assertEquals("8", second.values["zoneDelay"])
+        assertEquals("2", second.values["sirenVolume"])
+        assertEquals("9", second.values["sirenTime"])
+        assertEquals("1234", second.values["password"])
+        // Or as one
+        val whole = ChuangoG5.interpret(g5,
+            "Sistema attivato.\nRitardo entrata e uscita: 0sec\nRitardo singola zona: 8sec\nVolume sirena: 2\nDurata suono sirena: 9min", "00")
+        assertEquals(AlarmCommands.ARMED, whole.values[AlarmCommands.STATE])
+        assertEquals("8", whole.values["zoneDelay"])
+    }
+
+    @Test
+    fun logLabels() {
+        assertEquals(R.string.alarm_arm, ChuangoG5.label("1")!!.res)
+        assertEquals(io.github.ljlies.textremote.driver.CommandLabel.Kind.READ, ChuangoG5.label("11")!!.kind)
+        assertEquals(R.string.g5_delays, ChuangoG5.label("set14")!!.res)
+        assertEquals(R.string.g5_zones, ChuangoG5.label("94")!!.res)
+        assertEquals(R.string.vemer_recipients, VemerThermoGsm.label("readRcptExt")!!.res)
+        assertEquals(R.string.thermo_target, VemerThermoGsm.label(ThermostatCommands.SETPOINT)!!.res)
+    }
+
+    @Test
+    fun vemerEnglish() {
+        val en = thermo.copy(values = mapOf(VemerThermoGsm.LANGUAGE to "en"))
+        assertEquals("1234 TERMO ON", VemerThermoGsm.command(en, ThermostatCommands.ON)!!.text)
+        assertEquals("1234 TERMO COOLING", VemerThermoGsm.command(en, ThermostatCommands.COOL)!!.text)
+        assertEquals("1234 NIGHT OFF", VemerThermoGsm.command(en, ThermostatCommands.NIGHT_OFF)!!.text)
+        assertEquals("1234 CLOCK", VemerThermoGsm.command(en, "clock")!!.text)
+        val recipients = VemerThermoGsm.groups.first { it.id == "recipients" }
+        assertEquals(listOf("1234 SEND ALARM EXTERNAL 1 3"),
+            VemerThermoGsm.write(en, recipients, mapOf("rcptExt" to "3,1")).send.map { it.text })
+        val contact = VemerThermoGsm.groups.first { it.id == "contact" }
+        assertEquals(listOf("1234 SET ALARM CONTACT OPEN 10"),
+            VemerThermoGsm.write(en, contact, mapOf("contactState" to "open", "contactDelay" to "10")).send.map { it.text })
+        val book = VemerThermoGsm.groups.first { it.id == "phonebook" }
+        assertEquals(listOf("1234 PHONEBOOK 2 EMPTY"),
+            VemerThermoGsm.write(en.copy(values = en.values + ("ph2" to "333")), book, mapOf("ph2" to "")).send.map { it.text })
+
+        // Replies, as in the English manual
+        val on = VemerThermoGsm.interpret(thermo, "TERMO=\"ON\" (SET=20.0 C, TINT=18.9 C, TEXT=5.0 C)", ThermostatCommands.ON)
+        assertTrue(on.matched)
+        assertEquals("on", on.values[ThermostatCommands.POWER])
+        assertEquals("en", on.values[VemerThermoGsm.LANGUAGE])
+        val off = VemerThermoGsm.interpret(thermo, "TERMO=OFF (ANTIFREEZE=DISABLED)", ThermostatCommands.OFF)
+        assertEquals("off", off.values[ThermostatCommands.POWER])
+        assertEquals("off", off.values[VemerThermoGsm.FROST])
+        assertEquals("cool", VemerThermoGsm.interpret(thermo, "TERMO=COOLING", ThermostatCommands.COOL).values[ThermostatCommands.MODE])
+        assertEquals("cool", VemerThermoGsm.interpret(thermo, "TSET=18.0 °C (SUMMER)", ThermostatCommands.SETPOINT).values[ThermostatCommands.MODE])
+        val info = VemerThermoGsm.interpret(thermo, "INT=20.1°C (REG)\nCONTACT OPEN\nPOWER=YES\nGSM=100%\nN SIM=3331234567\n01.07.10\n14:55:23", ThermostatCommands.INFO)
+        assertEquals("open", info.values[ThermostatCommands.CONTACT])
+        assertEquals("yes", info.values[ThermostatCommands.MAINS])
+        assertEquals("en", info.values[VemerThermoGsm.LANGUAGE])
+        val night = VemerThermoGsm.interpret(thermo, "NIGHT=ON (-3C INI 22:10 END 6:30)", "night")
+        assertEquals("22:10", night.values[VemerThermoGsm.NIGHT_START])
+        val rc = VemerThermoGsm.interpret(thermo, "EXTERNAL ALARM=1, 3, 4", "readRcptExt")
+        assertFalse(rc.event)
+        assertEquals("1,3,4", rc.values["rcptExt"])
+        assertEquals("", VemerThermoGsm.interpret(thermo, "PHONEBOOK 1= 2221234567 2=EMPTY 3=EMPTY\n4=EMPTY 5= 3001234567", "readPhonebook").values["ph2"])
+        val cut = VemerThermoGsm.interpret(thermo, "POWER ALARM=INTERRUPTED (01/07/14 14:31)", null)
+        assertTrue(cut.event)
+        assertEquals("no", cut.values[ThermostatCommands.MAINS])
+        assertEquals("yes", VemerThermoGsm.interpret(thermo, "END POWER ALARM=RESTORE (01/07/14 15:00)", null).values[ThermostatCommands.MAINS])
+        assertEquals("3331234567", VemerThermoGsm.interpret(thermo, "TERMO NUMBER 3331234567", "sim").values[VemerThermoGsm.SIM])
+    }
 }

@@ -70,6 +70,10 @@ fun EditDeviceScreen(existing: Device?, newType: DeviceType?, nav: Nav, repo: Re
     var pin by rememberSaveable { mutableStateOf(existing?.pin ?: "") }
     var showPin by rememberSaveable { mutableStateOf(false) }
     var sim by rememberSaveable { mutableStateOf(existing?.subscriptionId ?: -1) }
+    // The model's own setup choices (e.g. the language of its commands), kept in its values
+    val options = remember { androidx.compose.runtime.mutableStateMapOf<String, String>().apply {
+        existing?.values?.let { v -> driver.setupFields.forEach { f -> v[f.key]?.let { put(f.key, it) } } }
+    } }
     var deleting by remember { mutableStateOf(false) }
     var tried by remember { mutableStateOf(false) }
 
@@ -89,7 +93,9 @@ fun EditDeviceScreen(existing: Device?, newType: DeviceType?, nav: Nav, repo: Re
         val id = existing?.id ?: repo.newId()
         val d = (existing ?: Device(id, type, model, "", "")).copy(
             model = model, name = name.trim().ifEmpty { defaultName }, phone = phone.trim(), pin = pin.trim(), subscriptionId = sim,
-        )
+        ).let { it.copy(values = it.values + driver.setupFields.associate { f ->
+            f.key to (options[f.key] ?: (f as? io.github.ljlies.textremote.driver.ChoiceField)?.options?.first()?.value ?: "")
+        }) }
         repo.saveDevice(d)
         if (existing == null) nav.replace(Nav.device(id)) else nav.pop()
     }
@@ -164,6 +170,16 @@ fun EditDeviceScreen(existing: Device?, newType: DeviceType?, nav: Nav, repo: Re
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            driver.setupFields.forEach { field ->
+                val shown = existing ?: Device("", type, model, "", "")
+                FieldEditor(shown, field, options[field.key]
+                    ?: (field as? io.github.ljlies.textremote.driver.ChoiceField)?.options?.first()?.value ?: "") { options[field.key] = it }
+                if (field.key == io.github.ljlies.textremote.driver.VemerThermoGsm.LANGUAGE) Text(
+                    stringResource(R.string.vemer_language_help), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp),
                 )
             }
 

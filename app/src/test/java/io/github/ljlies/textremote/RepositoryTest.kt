@@ -129,4 +129,29 @@ class RepositoryTest {
         assertEquals(1, r.importJson(json))
         assertEquals("", r.device("t")!!.pin)
     }
+
+    @Test
+    fun italianStatusInTwoMessagesIsNoAlert() {
+        val r = repo()
+        r.saveDevice(alarm)
+        r.command("a", AlarmCommands.STATUS)
+        now += 10_000
+        r.onSmsReceived("3331111111", "Sistema disattivato.")
+        r.onSmsReceived("3331111111", "Ritardo entrata e uscita: 0sec\nRitardo singola zona: 8sec\nVolume sirena: 2\nDurata suono sirena: 9min\nDisattiva password: 1234")
+        assertTrue(events.isEmpty())
+        assertEquals(AlarmCommands.DISARMED, r.device("a")!!.values[AlarmCommands.STATE])
+        assertEquals("8", r.device("a")!!.values["zoneDelay"])
+        // The reply remembers what it answered, for the message log
+        assertEquals(listOf("00", "00"), r.log.value.filter { it.incoming }.map { it.command })
+    }
+
+    @Test
+    fun thermostatLanguageIsLearned() {
+        val r = repo()
+        r.saveDevice(thermo)
+        r.command("t", ThermostatCommands.INFO)
+        r.onSmsReceived("3332222222", "INT=20.1°C (REG)\nPOWER=YES\nGSM=100%")
+        r.command("t", ThermostatCommands.ON)
+        assertEquals("1234 TERMO ON", sent.last().text)
+    }
 }

@@ -136,16 +136,18 @@ private fun GroupCard(device: Device, group: SettingGroup, repo: Repository, now
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.animateContentSize(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth().clickableRow { expanded = !expanded }, verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(group.title), style = MaterialTheme.typography.titleMedium)
-                    group.summary?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                }
-                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+        // The whole header opens and closes the form (its ripple fills the card's top)
+        Row(
+            Modifier.fillMaxWidth().clickableRow { expanded = !expanded }.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(group.title), style = MaterialTheme.typography.titleMedium)
+                group.summary?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            if (!expanded) return@Column
-
+            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+        }
+        if (expanded) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 device.updated[group.id]?.let { stringResource(R.string.read_ago, relativeTime(it, now)) }
                     ?: stringResource(if (reads > 0) R.string.not_read else R.string.not_readable),
@@ -159,20 +161,31 @@ private fun GroupCard(device: Device, group: SettingGroup, repo: Repository, now
                 if (reads > 0) OutlinedButton(onClick = { edits.clear(); repo.readGroup(device.id, group) }) {
                     Text(pluralStringResource(R.plurals.read_from_device, reads, reads))
                 }
-                Button(enabled = changed && valid, onClick = {
-                    if (group.confirm) confirming = true
-                    else if (repo.writeGroup(device.id, group, values)) edits.clear()
-                }) { Text(stringResource(R.string.send)) }
+                Button(enabled = changed && valid, onClick = { confirming = true }) { Text(stringResource(R.string.send)) }
             }
         }
     }
-    if (confirming) Confirm(
-        title = stringResource(group.title),
-        text = stringResource(R.string.confirm_code_change),
-        confirm = stringResource(R.string.send),
-        onConfirm = { if (repo.writeGroup(device.id, group, values)) edits.clear() },
-        onDismiss = { confirming = false },
-    )
+    if (confirming) {
+        // What changes, and what it costs, before anything is sent
+        val plan = remember(values) { driver.write(device, group, values) }
+        val sms = plan.send.size + plan.fetch.size * 2
+        val lines = group.fields.filter { (values[it.key] ?: "") != (known[it.key] ?: "") }
+            .map { "${labelOf(it)}: ${shown(it, known[it.key] ?: "")} → ${shown(it, values[it.key] ?: "")}" }
+        val text = buildList {
+            addAll(lines)
+            add("")
+            add(pluralStringResource(R.plurals.confirm_sms, sms, sms))
+            if (plan.fetch.isNotEmpty()) add(stringResource(R.string.confirm_fetch))
+            if (group.confirm) add(stringResource(R.string.confirm_code_change))
+        }.joinToString("\n")
+        Confirm(
+            title = stringResource(group.title),
+            text = text,
+            confirm = stringResource(R.string.send),
+            onConfirm = { if (repo.writeGroup(device.id, group, values)) edits.clear() },
+            onDismiss = { confirming = false },
+        )
+    }
 }
 
 private fun valid(field: Field, value: String): Boolean = when (field) {
@@ -185,7 +198,7 @@ private fun valid(field: Field, value: String): Boolean = when (field) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FieldEditor(device: Device, field: Field, value: String, onChange: (String) -> Unit) {
+fun FieldEditor(device: Device, field: Field, value: String, onChange: (String) -> Unit) {
     val context = LocalContext.current
     val label = labelOf(field)
     when (field) {
@@ -275,8 +288,20 @@ private fun FieldEditor(device: Device, field: Field, value: String, onChange: (
     }
 }
 
+/** A value as shown in a confirmation: an option's name, a hidden code, "Empty". */
 @Composable
-private fun labelOf(field: Field): String {
+private fun shown(field: Field, value: String): String = when {
+    value.isEmpty() -> stringResource(R.string.empty_slot)
+    field is TextField && field.secret -> "•".repeat(value.length)
+    field is SwitchField -> stringResource(if (value == "on") R.string.on else R.string.off)
+    field is ChoiceField -> field.options.firstOrNull { it.value.equals(value, ignoreCase = true) }
+        ?.let { o -> o.arg?.let { stringResource(o.label, it) } ?: stringResource(o.label) } ?: value
+    field is NumberField -> value + (field.unit?.let { " " + stringResource(it) } ?: "")
+    else -> value
+}
+
+@Composable
+fun labelOf(field: Field): String {
     // Numbered fields ("Number 3", "Zone 2") take their number from the key
     val n = field.key.takeLastWhile { it.isDigit() }.toIntOrNull()
     return if (n != null && field.label in NUMBERED) stringResource(field.label, n) else stringResource(field.label)
