@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A shield with a padlock: an alarm panel -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M54,30l20,8v14c0,13 -8.5,23 -20,26c-11.5,-3 -20,-13 -20,-26v-14z" />
+    <path android:fillColor="@color/shortcut_alarm"
+        android:pathData="M46,52h16a2,2 0,0 1,2 2v10a2,2 0,0 1,-2 2h-16a2,2 0,0 1,-2 -2v-10a2,2 0,0 1,2 -2zM49,52v-4a5,5 0,0 1,10 0v4h-2.6v-4a2.4,2.4 0,0 0,-4.8 0v4z" />
+</vector>

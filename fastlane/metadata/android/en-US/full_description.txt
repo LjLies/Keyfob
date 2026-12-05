@@ -1,0 +1,16 @@
+<p>TextRemote controls devices that work by SMS, such as GSM alarm systems and thermostats, with big buttons instead of cryptic text messages. It sends the right SMS, reads the replies and shows the device's state.</p>
+<p><b>Supported devices</b></p>
+<ul>
+<li>Chuango G5 / Eminent EM8610 GSM alarm system: arm, disarm, home mode, status, call-back, and all of its settings</li>
+<li>Vemer Thermo GSM thermostat: on/off, heating/cooling, target temperature, night setback, and all of its settings</li>
+</ul>
+<p><b>Features</b></p>
+<ul>
+<li>A home-screen icon and widget for each device, for the whole family</li>
+<li>Notifications for alarms, power cuts and the other messages the devices send</li>
+<li>The devices' codes are added to the commands automatically</li>
+<li>App lock with a PIN and fingerprint</li>
+<li>Message log, export and import of the devices, dual SIM</li>
+<li>English and Italian</li>
+</ul>
+<p>The app sends and receives SMS directly, which is why it isn't on Google Play. It uses no Google services.</p>

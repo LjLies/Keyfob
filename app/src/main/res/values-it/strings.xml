@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Generale -->
+    <string name="back">Indietro</string>
+    <string name="cancel">Annulla</string>
+    <string name="save">Salva</string>
+    <string name="send">Invia</string>
+    <string name="delete">Elimina</string>
+    <string name="undo">Annulla modifiche</string>
+    <string name="next">Avanti</string>
+    <string name="run">Esegui…</string>
+    <string name="more">Altro</string>
+    <string name="show">Mostra</string>
+    <string name="hide">Nascondi</string>
+    <string name="allow">Consenti</string>
+    <string name="on">Attiva</string>
+    <string name="off">Disattiva</string>
+    <string name="command">questo comando</string>
+    <string name="state_unknown">Non ancora noto</string>
+    <string name="state_never">Mai controllato</string>
+    <string name="updated_ago">Aggiornato %s</string>
+    <string name="range">Da %1$s a %2$s</string>
+    <string name="unit_seconds">s</string>
+    <string name="unit_minutes">min</string>
+    <string name="unit_celsius">°C</string>
+    <string name="number_n">Numero %d</string>
+    <string name="zone_n">Zona %d</string>
+    <string name="empty_slot">Vuoto</string>
+    <string name="choose_time">Scegli l\'ora</string>
+
+    <!-- Invio -->
+    <string name="sending">Invio…</string>
+    <string name="waiting_reply">Inviato, in attesa della risposta del dispositivo…</string>
+    <string name="waiting_delivered">Consegnato, in attesa della risposta del dispositivo…</string>
+    <string name="no_reply_yet">Ancora nessuna risposta al messaggio inviato %s.</string>
+    <string name="send_failed">Impossibile inviare l\'SMS. Controlla i permessi, la SIM e il segnale.</string>
+    <string name="status_sent">Inviato</string>
+    <string name="status_delivered">Consegnato</string>
+    <string name="sent_to">Inviato a %s</string>
+    <string name="confirm_send">Inviare “%s”?</string>
+    <string name="last_message">Ultimo messaggio del dispositivo</string>
+    <string name="all_messages">Tutti i messaggi</string>
+
+    <!-- Home -->
+    <string name="app_settings">Impostazioni</string>
+    <string name="add_device">Aggiungi dispositivo</string>
+    <string name="add_alarm">Aggiungi un antifurto</string>
+    <string name="add_thermostat">Aggiungi un termostato</string>
+    <string name="welcome_title">Telecomandi via SMS</string>
+    <string name="welcome_text">Comanda antifurto e termostato con dei semplici pulsanti. TextRemote manda loro gli SMS giusti e ne legge le risposte al posto tuo.</string>
+    <string name="type_alarm">Antifurto</string>
+    <string name="type_alarm_desc">Inserisci, disinserisci, modalità casa, allarmi</string>
+    <string name="type_thermostat">Termostato</string>
+    <string name="type_thermostat_desc">Temperatura, acceso/spento, riduzione notturna</string>
+    <string name="permissions_title">Servono dei permessi</string>
+    <string name="permissions_sms">TextRemote deve inviare SMS ai tuoi dispositivi e leggerne le risposte. Legge solo i messaggi dei tuoi dispositivi.</string>
+    <string name="permissions_notifications">Consenti le notifiche, per sapere quando un dispositivo manda un allarme.</string>
+
+    <!-- Configurazione dispositivo -->
+    <string name="edit_device">Modifica dispositivo</string>
+    <string name="model">Modello</string>
+    <string name="device_name">Nome</string>
+    <string name="device_name_help">Come vuoi vederlo, es. “Antifurto casa”</string>
+    <string name="device_phone">Numero della SIM del dispositivo</string>
+    <string name="device_phone_help">Meglio con il prefisso internazionale, es. +39 333 1234567</string>
+    <string name="device_phone_missing">Inserisci il numero della SIM nel dispositivo</string>
+    <string name="pick_contact">Scegli dai contatti</string>
+    <string name="sim">SIM da cui inviare</string>
+    <string name="sim_default">Predefinita del telefono</string>
+    <string name="choose_sim">Scegli la SIM che invia i comandi</string>
+    <string name="setup_title">Prima di iniziare</string>
+    <string name="delete_device_title">Eliminare %s?</string>
+    <string name="delete_device_text">Il dispositivo viene tolto solo da questo telefono, con i suoi messaggi. Non gli viene inviato niente.</string>
+    <string name="add_to_home">Aggiungi alla schermata Home</string>
+    <string name="shortcut_gone">Questo dispositivo è stato eliminato</string>
+    <string name="device_settings">Impostazioni del dispositivo</string>
+    <string name="device_settings_intro">Queste impostazioni sono memorizzate in %s e si cambiano via SMS. Ogni “Leggi” e “Invia” costa uno o più SMS.</string>
+    <string name="messages">Messaggi</string>
+    <string name="messages_of">Messaggi · %s</string>
+
+    <!-- Antifurto -->
+    <string name="alarm_arm">Inserisci</string>
+    <string name="alarm_home">Casa</string>
+    <string name="alarm_disarm">Disinserisci</string>
+    <string name="alarm_status">Controlla stato</string>
+    <string name="alarm_state_armed">Inserito</string>
+    <string name="alarm_state_home">Modalità casa</string>
+    <string name="alarm_state_disarmed">Disinserito</string>
+    <string name="alarm_home_hint">La modalità casa protegge porte e finestre ma non i sensori interni, così ci si può muovere in casa.</string>
+    <string name="alarm_calls">Chiamate dall\'antifurto</string>
+    <string name="alarm_talk">Ascolta e parla</string>
+    <string name="alarm_talk_desc">L\'antifurto chiama questo telefono: senti l\'ambiente e puoi parlare</string>
+    <string name="alarm_memo">Registra il messaggio d\'allarme</string>
+    <string name="alarm_memo_desc">L\'antifurto chiama questo telefono: rispondi e parla per al massimo 10 secondi</string>
+    <string name="alarm_call_confirm">L\'antifurto chiamerà questo telefono tra poco.</string>
+
+    <!-- Chuango G5 -->
+    <string name="g5_setup_note">Inserisci una SIM con la richiesta del PIN disattivata e senza segreteria. Solo i numeri memorizzati nell\'antifurto (Numeri da chiamare) possono cambiarne le impostazioni: aggiungi prima questo telefono lì. L\'antifurto risponde nella sua lingua: TextRemote capisce meglio l\'italiano e l\'inglese.\n\nPer cambiare un\'impostazione, l\'antifurto manda prima i valori attuali, che TextRemote modifica e rimanda: il primo cambio di ogni impostazione può richiedere due SMS.</string>
+    <string name="g5_tel">Numeri da chiamare</string>
+    <string name="g5_tel_summary">Chiamati quando scatta l\'allarme; possono anche cambiare le impostazioni</string>
+    <string name="g5_sms">Numeri per gli SMS d\'allarme</string>
+    <string name="g5_sms_summary">Ricevono un SMS quando scatta l\'allarme. Il primo riceve anche gli avvisi di batteria scarica e di mancanza di corrente.</string>
+    <string name="g5_zones">Nomi delle zone</string>
+    <string name="g5_zones_summary">I nomi negli SMS d\'allarme, per i sensori delle zone da 1 a 9</string>
+    <string name="g5_delays">Ritardi</string>
+    <string name="g5_delays_summary">Il tempo per uscire dopo l\'inserimento e per disinserire dopo essere entrati</string>
+    <string name="g5_entry_delay">Ritardo di entrata e uscita</string>
+    <string name="g5_zone_delay">Ritardo zona singola</string>
+    <string name="g5_siren">Sirena</string>
+    <string name="g5_siren_volume">Volume</string>
+    <string name="g5_volume_mute">Muta</string>
+    <string name="g5_volume_low">Basso</string>
+    <string name="g5_volume_high">Alto</string>
+    <string name="g5_siren_time">Durata</string>
+    <string name="g5_rfid">Tag RFID</string>
+    <string name="g5_rfid_summary">Chi riceve un SMS quando qualcuno disinserisce con un tag, e i nomi dei tag</string>
+    <string name="g5_rfid_sms">Numero da avvisare</string>
+    <string name="g5_rfid_n">Nome del tag %d</string>
+    <string name="g5_speed_dial">Chiamata rapida</string>
+    <string name="g5_speed_dial_summary">Il numero chiamato con il tasto telefono della centrale</string>
+    <string name="g5_speed_dial_number">Numero</string>
+    <string name="g5_password">Codice di disinserimento</string>
+    <string name="g5_password_summary">Il codice da digitare sulla tastiera della centrale</string>
+    <string name="g5_password_code">Codice (da 4 a 6 cifre)</string>
+    <string name="g5_language">Lingua dell\'antifurto</string>
+    <string name="g5_language_summary">La lingua degli SMS dell\'antifurto</string>
+    <string name="g5_del_sensors">Elimina tutti i sensori senza fili</string>
+    <string name="g5_del_sensors_desc">Andranno associati di nuovo alla centrale.</string>
+    <string name="g5_del_tags">Elimina tutti i tag RFID</string>
+    <string name="g5_del_tags_desc">Andranno associati di nuovo alla centrale.</string>
+    <string name="g5_del_remotes">Elimina tutti i telecomandi</string>
+    <string name="g5_del_remotes_desc">Andranno associati di nuovo alla centrale.</string>
+    <string name="g5_reset">Ripristino di fabbrica</string>
+    <string name="g5_reset_desc">Riporta tutte le impostazioni dell\'antifurto a quelle di fabbrica, numeri e codici compresi. Necessario quando si cambia la SIM.</string>
+    <string name="lang_en">Inglese</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_de">Tedesco</string>
+    <string name="lang_fr">Francese</string>
+    <string name="lang_es">Spagnolo</string>
+    <string name="lang_nl">Olandese</string>
+    <string name="lang_pt">Portoghese</string>
+    <string name="lang_da">Danese</string>
+    <string name="lang_sv">Svedese</string>
+    <string name="lang_no">Norvegese</string>
+    <string name="lang_pl">Polacco</string>
+    <string name="lang_hu">Ungherese</string>
+    <string name="lang_el">Greco</string>
+    <string name="lang_ru">Russo</string>
+
+    <!-- Termostato -->
+    <string name="thermo_room">Temperatura ambiente</string>
+    <string name="thermo_heating_now">Sta riscaldando</string>
+    <string name="thermo_cooling_now">Sta raffrescando</string>
+    <string name="thermo_refresh">Aggiorna</string>
+    <string name="thermo_refresh_short">Aggiorna</string>
+    <string name="thermo_power">Termostato</string>
+    <string name="thermo_on">Acceso</string>
+    <string name="thermo_off">Spento</string>
+    <string name="thermo_off_frost">Spento (solo antigelo, se impostato)</string>
+    <string name="thermo_on_set">Acceso, impostato a %s</string>
+    <string name="thermo_widget_on">Acceso · %s</string>
+    <string name="thermo_turn_on">Accendi</string>
+    <string name="thermo_turn_off">Spegni</string>
+    <string name="thermo_target">Temperatura desiderata</string>
+    <string name="thermo_target_hint">Cambiala con − e +, poi inviala.</string>
+    <string name="thermo_set_to">Imposta a %s</string>
+    <string name="thermo_lower">Abbassa</string>
+    <string name="thermo_raise">Alza</string>
+    <string name="thermo_mode">Modalità</string>
+    <string name="thermo_heating">Riscaldamento</string>
+    <string name="thermo_cooling">Condizionamento</string>
+    <string name="thermo_night_times">−%1$s dalle %2$s alle %3$s</string>
+    <string name="thermo_night_change">Cambia orari</string>
+    <string name="thermo_details">Dettagli</string>
+    <string name="thermo_outside">Sonda esterna</string>
+    <string name="thermo_contact">Contatto esterno</string>
+    <string name="thermo_mains">Alimentazione di rete</string>
+    <string name="thermo_mains_ok">Presente</string>
+    <string name="thermo_mains_out">Mancante</string>
+    <string name="thermo_signal">Segnale GSM</string>
+    <string name="thermo_clock">Orologio del termostato</string>
+
+    <!-- Vemer Thermo GSM -->
+    <string name="vemer_pin">Password</string>
+    <string name="vemer_pin_help">La password di 4 cifre del termostato (1234 se non cambiata), inviata all\'inizio di ogni comando. Non serve se questo telefono è nella sua rubrica.</string>
+    <string name="vemer_setup_note">Inserisci una SIM con la richiesta del PIN disattivata e senza segreteria, e lascia il termostato in italiano: i suoi comandi sono parole nella sua lingua. Memorizza questo telefono nella sua rubrica (il primo numero: chiamalo dalla pagina GSM della programmazione avanzata), così potrà mandare qui gli allarmi.</string>
+    <string name="vemer_phonebook">Rubrica</string>
+    <string name="vemer_phonebook_summary">Fino a 5 numeri che possono comandare il termostato senza password e riceverne gli allarmi. Uno squillo da uno di essi lo accende o lo spegne.</string>
+    <string name="vemer_night">Riduzione notturna</string>
+    <string name="vemer_night_summary">Una temperatura più bassa di notte</string>
+    <string name="vemer_night_on">Attiva</string>
+    <string name="vemer_night_delta">Riduci di</string>
+    <string name="vemer_night_start">Dalle</string>
+    <string name="vemer_night_end">Alle</string>
+    <string name="vemer_frost">Antigelo</string>
+    <string name="vemer_frost_summary">La temperatura mantenuta a termostato spento (solo riscaldamento)</string>
+    <string name="vemer_frost_on">Attivo</string>
+    <string name="vemer_frost_temp">Temperatura minima</string>
+    <string name="vemer_temp_alarms">Allarmi di temperatura</string>
+    <string name="vemer_temp_alarms_summary">Un SMS quando la temperatura resta troppo bassa o troppo alta</string>
+    <string name="vemer_min_probe">Troppo freddo: sonda</string>
+    <string name="vemer_min_threshold">Troppo freddo: sotto</string>
+    <string name="vemer_max_probe">Troppo caldo: sonda</string>
+    <string name="vemer_max_threshold">Troppo caldo: sopra</string>
+    <string name="vemer_hysteresis">Margine per la fine dell\'allarme</string>
+    <string name="vemer_alarm_delay">Per almeno</string>
+    <string name="vemer_probe_int">Interna</string>
+    <string name="vemer_probe_ext">Esterna</string>
+    <string name="vemer_contact">Allarme del contatto esterno</string>
+    <string name="vemer_contact_summary">Per un dispositivo collegato all\'ingresso esterno (blocco caldaia, rivelatore di gas…)</string>
+    <string name="vemer_contact_state">Allarme quando il contatto è</string>
+    <string name="vemer_contact_open">Aperto</string>
+    <string name="vemer_contact_closed">Chiuso</string>
+    <string name="vemer_contact_delay">Per almeno</string>
+    <string name="vemer_contact_text">Testo dell\'allarme</string>
+    <string name="vemer_recipients">Chi riceve gli allarmi</string>
+    <string name="vemer_recipients_summary">Quali numeri della rubrica ricevono ciascun allarme</string>
+    <string name="vemer_rcpt_min">Troppo freddo</string>
+    <string name="vemer_rcpt_max">Troppo caldo</string>
+    <string name="vemer_rcpt_ext">Contatto esterno</string>
+    <string name="vemer_rcpt_power">Mancanza di corrente</string>
+    <string name="vemer_forward">Altri messaggi</string>
+    <string name="vemer_forward_summary">A chi il termostato inoltra gli SMS che non capisce, come gli avvisi di credito dell\'operatore</string>
+    <string name="vemer_forward_to">Inoltra a</string>
+    <string name="vemer_forward_none">Nessuno</string>
+    <string name="vemer_forward_n">Numero %d della rubrica</string>
+    <string name="vemer_sim">Numero del termostato</string>
+    <string name="vemer_sim_summary">Con questo, il termostato rimette l\'orologio da solo dopo una mancanza di corrente</string>
+    <string name="vemer_sim_number">Numero della SIM nel termostato</string>
+    <string name="vemer_password">Password</string>
+    <string name="vemer_password_summary">Serve per comandare il termostato da numeri non in rubrica</string>
+    <string name="vemer_password_new">Nuova password (4 cifre)</string>
+    <string name="vemer_clock">Regola l\'orologio</string>
+    <string name="vemer_clock_desc">Il termostato prende data e ora da questo messaggio, ad esempio dopo una lunga mancanza di corrente.</string>
+
+    <!-- Impostazioni del dispositivo -->
+    <string name="read_ago">Letto dal dispositivo %s</string>
+    <string name="not_read">Non ancora letto dal dispositivo</string>
+    <string name="not_readable">Il dispositivo non lo comunica: è mostrato l\'ultimo valore inviato o ricevuto</string>
+    <plurals name="read_from_device">
+        <item quantity="one">Leggi</item>
+        <item quantity="many">Leggi (%d SMS)</item>
+        <item quantity="other">Leggi (%d SMS)</item>
+    </plurals>
+    <string name="maintenance">Manutenzione</string>
+    <string name="confirm_code_change">Se sbagli a scrivere il nuovo codice, potresti non riuscire più a comandare il dispositivo. Inviarlo?</string>
+
+    <!-- Messaggi -->
+    <string name="no_messages">Ancora nessun messaggio</string>
+    <string name="clear_messages">Cancella i messaggi</string>
+    <string name="alert">Avviso</string>
+    <string name="raw_hint">Scrivi un comando…</string>
+    <string name="raw_confirm_title">Inviare a mano?</string>
+    <string name="raw_confirm_text">“%s” viene inviato al dispositivo così com\'è, senza password.</string>
+
+    <!-- Notifiche -->
+    <string name="channel_alerts">Avvisi dei dispositivi</string>
+    <string name="channel_alerts_desc">Allarmi, mancanze di corrente e altri messaggi che i dispositivi mandano da soli</string>
+    <string name="alert_public">Nuovo messaggio dal dispositivo</string>
+
+    <!-- Blocco -->
+    <string name="lock_title">TextRemote è bloccata</string>
+    <string name="unlock">Sblocca</string>
+    <string name="lock_wrong">PIN sbagliato</string>
+    <string name="lock_blocked">Troppi tentativi. Attendi %d s</string>
+    <string name="lock_delete">Cancella</string>
+    <string name="lock_biometric">Usa l\'impronta</string>
+    <string name="lock_use_pin">Usa il PIN</string>
+    <string name="lock_new_pin">Scegli un PIN per l\'app</string>
+    <string name="lock_repeat_pin">Inseriscilo di nuovo</string>
+    <string name="lock_immediately">Subito</string>
+    <plurals name="lock_minutes">
+        <item quantity="one">Dopo %d minuto</item>
+        <item quantity="many">Dopo %d minuti</item>
+        <item quantity="other">Dopo %d minuti</item>
+    </plurals>
+
+    <!-- Impostazioni dell'app -->
+    <string name="settings_security">Sicurezza</string>
+    <string name="settings_lock">Blocca con un PIN</string>
+    <string name="settings_lock_desc">Chiedi un PIN per aprire l\'app</string>
+    <string name="settings_biometric">Sblocca con l\'impronta</string>
+    <string name="settings_biometric_desc">O con il volto, come configurato sul telefono</string>
+    <string name="settings_lock_after">Blocca di nuovo</string>
+    <string name="settings_change_pin">Cambia PIN</string>
+    <string name="settings_widgets_skip">Pulsanti dei widget senza sbloccare</string>
+    <string name="settings_widgets_skip_desc">I pulsanti dei widget nella schermata Home funzionano anche con l\'app bloccata</string>
+    <string name="settings_home_screen">Schermata Home</string>
+    <string name="settings_confirm">Conferma i pulsanti dei widget</string>
+    <string name="settings_confirm_desc">Chiedi prima di inviare un comando da un widget</string>
+    <string name="settings_open_single">Apri direttamente l\'unico dispositivo</string>
+    <string name="settings_open_single_desc">Con un solo dispositivo, l\'app si apre su quello</string>
+    <string name="settings_widgets_how">Aggiungi un dispositivo alla schermata Home dal suo menu ⋮, o un widget dall\'elenco dei widget della schermata Home.</string>
+    <string name="settings_language">Lingua</string>
+    <string name="language_system">Lingua del sistema</string>
+    <string name="settings_backup">Copia su un altro telefono</string>
+    <string name="settings_export">Esporta i dispositivi</string>
+    <string name="settings_export_desc">Salva i dispositivi in un file, codici compresi: tienilo al sicuro</string>
+    <string name="settings_import">Importa i dispositivi</string>
+    <string name="settings_import_desc">Aggiunge i dispositivi da un file esportato</string>
+    <string name="exported">Dispositivi esportati</string>
+    <string name="import_failed">Non è un file di dispositivi di TextRemote</string>
+    <plurals name="imported">
+        <item quantity="one">%d dispositivo importato</item>
+        <item quantity="many">%d dispositivi importati</item>
+        <item quantity="other">%d dispositivi importati</item>
+    </plurals>
+    <string name="settings_about">Informazioni</string>
+    <string name="about_version">Versione %s</string>
+    <string name="about_source">Codice sorgente</string>
+    <string name="about_license">Software libero, sotto licenza GNU GPL v3 o successiva. Non affiliato a Chuango, Eminent o Vemer.</string>
+
+    <!-- Widget -->
+    <string name="widget_alarm">Antifurto</string>
+    <string name="widget_alarm_desc">Stato di un antifurto, con Inserisci, Casa e Disinserisci</string>
+    <string name="widget_thermostat">Termostato</string>
+    <string name="widget_thermostat_desc">Temperatura di un termostato, con accensione e spegnimento</string>
+    <string name="widget_no_device">Tocca per scegliere un dispositivo</string>
+    <string name="widget_choose">Scegli il dispositivo</string>
+    <string name="widget_none_alarm">Aggiungi prima un antifurto in TextRemote.</string>
+    <string name="widget_none_thermostat">Aggiungi prima un termostato in TextRemote.</string>
+</resources>

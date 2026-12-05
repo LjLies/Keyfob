@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window">#121318</color>
+    <color name="widget_bg">#1F2029</color>
+    <color name="widget_button">#2E3142</color>
+    <color name="widget_ripple">#33BAC3FF</color>
+    <color name="widget_text">#E4E1EA</color>
+    <color name="widget_text_soft">#A9AABA</color>
+    <color name="widget_icon">#BAC3FF</color>
+</resources>

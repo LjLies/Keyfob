@@ -1,0 +1,16 @@
+<p>TextRemote comanda i dispositivi che funzionano via SMS, come antifurto e termostati GSM, con dei grandi pulsanti al posto di messaggi incomprensibili. Invia gli SMS giusti, ne legge le risposte e mostra lo stato del dispositivo.</p>
+<p><b>Dispositivi supportati</b></p>
+<ul>
+<li>Antifurto GSM Chuango G5 / Eminent EM8610: inserimento, disinserimento, modalità casa, stato, richiamata e tutte le impostazioni</li>
+<li>Termostato Vemer Thermo GSM: acceso/spento, riscaldamento/condizionamento, temperatura, riduzione notturna e tutte le impostazioni</li>
+</ul>
+<p><b>Funzioni</b></p>
+<ul>
+<li>Un'icona e un widget nella schermata Home per ogni dispositivo, per tutta la famiglia</li>
+<li>Notifiche per allarmi, mancanze di corrente e gli altri messaggi dei dispositivi</li>
+<li>I codici dei dispositivi vengono aggiunti ai comandi in automatico</li>
+<li>Blocco dell'app con PIN e impronta</li>
+<li>Registro dei messaggi, esportazione e importazione dei dispositivi, doppia SIM</li>
+<li>Italiano e inglese</li>
+</ul>
+<p>L'app invia e riceve direttamente gli SMS, ed è per questo che non è su Google Play. Non usa alcun servizio Google.</p>

@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">TextRemote</string>
+
+    <!-- General -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="send">Send</string>
+    <string name="delete">Delete</string>
+    <string name="undo">Undo</string>
+    <string name="next">Next</string>
+    <string name="run">Run…</string>
+    <string name="more">More</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="allow">Allow</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="command">this command</string>
+    <string name="state_unknown">Not known yet</string>
+    <string name="state_never">Never checked</string>
+    <string name="updated_ago">Updated %s</string>
+    <string name="range">From %1$s to %2$s</string>
+    <string name="unit_seconds">s</string>
+    <string name="unit_minutes">min</string>
+    <string name="unit_celsius">°C</string>
+    <string name="number_n">Number %d</string>
+    <string name="zone_n">Zone %d</string>
+    <string name="empty_slot">Empty</string>
+    <string name="choose_time">Choose the time</string>
+
+    <!-- Sending -->
+    <string name="sending">Sending…</string>
+    <string name="waiting_reply">Sent, waiting for the device to reply…</string>
+    <string name="waiting_delivered">Delivered, waiting for the device to reply…</string>
+    <string name="no_reply_yet">No reply yet to the message sent %s.</string>
+    <string name="send_failed">Couldn\'t send the SMS. Check the permissions, the SIM and the signal.</string>
+    <string name="status_sent">Sent</string>
+    <string name="status_delivered">Delivered</string>
+    <string name="sent_to">Sent to %s</string>
+    <string name="confirm_send">Send “%s”?</string>
+    <string name="last_message">Last message from the device</string>
+    <string name="all_messages">All messages</string>
+
+    <!-- Home -->
+    <string name="app_settings">Settings</string>
+    <string name="add_device">Add device</string>
+    <string name="add_alarm">Add an alarm system</string>
+    <string name="add_thermostat">Add a thermostat</string>
+    <string name="welcome_title">Remote controls by SMS</string>
+    <string name="welcome_text">Control your alarm system and thermostat with simple buttons. TextRemote sends them the right SMS and reads their replies for you.</string>
+    <string name="type_alarm">Alarm system</string>
+    <string name="type_alarm_desc">Arm, disarm, home mode, alarms</string>
+    <string name="type_thermostat">Thermostat</string>
+    <string name="type_thermostat_desc">Temperature, on/off, night setback</string>
+    <string name="permissions_title">Permissions needed</string>
+    <string name="permissions_sms">TextRemote needs to send SMS to your devices and to read their replies. Only messages from your devices are read.</string>
+    <string name="permissions_notifications">Allow notifications, to be told when a device sends an alarm.</string>
+
+    <!-- Device setup -->
+    <string name="edit_device">Edit device</string>
+    <string name="model">Model</string>
+    <string name="device_name">Name</string>
+    <string name="device_name_help">As you want to see it, e.g. “Home alarm”</string>
+    <string name="device_phone">Phone number of the device\'s SIM</string>
+    <string name="device_phone_help">Best with the country code, e.g. +39 333 1234567</string>
+    <string name="device_phone_missing">Enter the number of the SIM in the device</string>
+    <string name="pick_contact">Pick from contacts</string>
+    <string name="sim">SIM used to send</string>
+    <string name="sim_default">Phone\'s default</string>
+    <string name="choose_sim">Choose which SIM sends the commands</string>
+    <string name="setup_title">Before you start</string>
+    <string name="delete_device_title">Delete %s?</string>
+    <string name="delete_device_text">The device is only removed from this phone, with its messages. Nothing is sent to it.</string>
+    <string name="add_to_home">Add to home screen</string>
+    <string name="shortcut_gone">This device was removed</string>
+    <string name="device_settings">Device settings</string>
+    <string name="device_settings_intro">These settings are stored in %s and changed by SMS. Each “Read” and “Send” costs one SMS or more.</string>
+    <string name="messages">Messages</string>
+    <string name="messages_of">Messages · %s</string>
+
+    <!-- Alarm -->
+    <string name="alarm_arm">Arm</string>
+    <string name="alarm_home">Home</string>
+    <string name="alarm_disarm">Disarm</string>
+    <string name="alarm_status">Check status</string>
+    <string name="alarm_state_armed">Armed</string>
+    <string name="alarm_state_home">Home mode</string>
+    <string name="alarm_state_disarmed">Disarmed</string>
+    <string name="alarm_home_hint">Home mode arms the doors and windows but not the sensors inside, so you can move around the house.</string>
+    <string name="alarm_calls">Calls from the alarm</string>
+    <string name="alarm_talk">Listen in and talk</string>
+    <string name="alarm_talk_desc">The alarm calls this phone: you hear the room and can speak through it</string>
+    <string name="alarm_memo">Record the alarm message</string>
+    <string name="alarm_memo_desc">The alarm calls this phone: answer and speak for up to 10 seconds</string>
+    <string name="alarm_call_confirm">The alarm will call this phone in a moment.</string>
+
+    <!-- Chuango G5 -->
+    <string name="g5_setup_note">Insert a SIM with its PIN code request turned off and voicemail disabled. Only the phone numbers stored in the alarm (Alarm call numbers) can change its settings, so add this phone there first. The alarm replies in its own language: TextRemote understands English and Italian best.\n\nTo change a setting, the alarm first sends its current values, which TextRemote edits and sends back: the first change of each setting may take two SMS.</string>
+    <string name="g5_tel">Alarm call numbers</string>
+    <string name="g5_tel_summary">Called when the alarm goes off; they can also change the settings</string>
+    <string name="g5_sms">Alarm SMS numbers</string>
+    <string name="g5_sms_summary">Receive a text when the alarm goes off. The first one also gets low battery and power failure notices.</string>
+    <string name="g5_zones">Zone names</string>
+    <string name="g5_zones_summary">The names in the alarm texts, for the sensors in zones 1 to 9</string>
+    <string name="g5_delays">Delays</string>
+    <string name="g5_delays_summary">Time to leave after arming and to disarm after coming in</string>
+    <string name="g5_entry_delay">Entry and exit delay</string>
+    <string name="g5_zone_delay">Single zone delay</string>
+    <string name="g5_siren">Siren</string>
+    <string name="g5_siren_volume">Volume</string>
+    <string name="g5_volume_mute">Silent</string>
+    <string name="g5_volume_low">Low</string>
+    <string name="g5_volume_high">High</string>
+    <string name="g5_siren_time">Ringing time</string>
+    <string name="g5_rfid">RFID tags</string>
+    <string name="g5_rfid_summary">Who gets a text when someone disarms with a tag, and the tags\' names</string>
+    <string name="g5_rfid_sms">Number to notify</string>
+    <string name="g5_rfid_n">Tag %d name</string>
+    <string name="g5_speed_dial">Speed dial</string>
+    <string name="g5_speed_dial_summary">The number called with the phone key on the panel</string>
+    <string name="g5_speed_dial_number">Number</string>
+    <string name="g5_password">Disarm code</string>
+    <string name="g5_password_summary">The code typed on the panel\'s keypad</string>
+    <string name="g5_password_code">Code (4 to 6 digits)</string>
+    <string name="g5_language">Alarm language</string>
+    <string name="g5_language_summary">The language of the alarm\'s texts</string>
+    <string name="g5_del_sensors">Delete all wireless sensors</string>
+    <string name="g5_del_sensors_desc">They will have to be paired again with the panel.</string>
+    <string name="g5_del_tags">Delete all RFID tags</string>
+    <string name="g5_del_tags_desc">They will have to be paired again with the panel.</string>
+    <string name="g5_del_remotes">Delete all remote controls</string>
+    <string name="g5_del_remotes_desc">They will have to be paired again with the panel.</string>
+    <string name="g5_reset">Factory reset</string>
+    <string name="g5_reset_desc">Restores all of the alarm\'s settings to the factory ones, numbers and codes included. Needed when changing its SIM.</string>
+    <string name="lang_en">English</string>
+    <string name="lang_it">Italian</string>
+    <string name="lang_de">German</string>
+    <string name="lang_fr">French</string>
+    <string name="lang_es">Spanish</string>
+    <string name="lang_nl">Dutch</string>
+    <string name="lang_pt">Portuguese</string>
+    <string name="lang_da">Danish</string>
+    <string name="lang_sv">Swedish</string>
+    <string name="lang_no">Norwegian</string>
+    <string name="lang_pl">Polish</string>
+    <string name="lang_hu">Hungarian</string>
+    <string name="lang_el">Greek</string>
+    <string name="lang_ru">Russian</string>
+
+    <!-- Thermostat -->
+    <string name="thermo_room">Room temperature</string>
+    <string name="thermo_heating_now">Heating now</string>
+    <string name="thermo_cooling_now">Cooling now</string>
+    <string name="thermo_refresh">Update</string>
+    <string name="thermo_refresh_short">Update</string>
+    <string name="thermo_power">Thermostat</string>
+    <string name="thermo_on">On</string>
+    <string name="thermo_off">Off</string>
+    <string name="thermo_off_frost">Off (frost protection only, if set)</string>
+    <string name="thermo_on_set">On, set to %s</string>
+    <string name="thermo_widget_on">On · set %s</string>
+    <string name="thermo_turn_on">Turn on</string>
+    <string name="thermo_turn_off">Turn off</string>
+    <string name="thermo_target">Target temperature</string>
+    <string name="thermo_target_hint">Change it with − and +, then send it.</string>
+    <string name="thermo_set_to">Set to %s</string>
+    <string name="thermo_lower">Lower</string>
+    <string name="thermo_raise">Raise</string>
+    <string name="thermo_mode">Mode</string>
+    <string name="thermo_heating">Heating</string>
+    <string name="thermo_cooling">Cooling</string>
+    <string name="thermo_night_times">−%1$s from %2$s to %3$s</string>
+    <string name="thermo_night_change">Change times</string>
+    <string name="thermo_details">Details</string>
+    <string name="thermo_outside">External probe</string>
+    <string name="thermo_contact">External contact</string>
+    <string name="thermo_mains">Mains power</string>
+    <string name="thermo_mains_ok">Present</string>
+    <string name="thermo_mains_out">Power cut</string>
+    <string name="thermo_signal">GSM signal</string>
+    <string name="thermo_clock">Thermostat clock</string>
+
+    <!-- Vemer Thermo GSM -->
+    <string name="vemer_pin">Password</string>
+    <string name="vemer_pin_help">The thermostat\'s 4-digit password (1234 unless changed), sent at the start of each command. Not needed if this phone is in its phonebook.</string>
+    <string name="vemer_setup_note">Insert a SIM with its PIN code request turned off and voicemail disabled, and leave the thermostat\'s language set to Italian: its commands are words in its language. Store this phone in its phonebook (first number: call it from the GSM page of the advanced menu), so that it can send alarms here.</string>
+    <string name="vemer_phonebook">Phonebook</string>
+    <string name="vemer_phonebook_summary">Up to 5 numbers that can control the thermostat without the password and receive its alarms. Calling it from one of them turns it on or off.</string>
+    <string name="vemer_night">Night setback</string>
+    <string name="vemer_night_summary">A lower temperature at night</string>
+    <string name="vemer_night_on">Active</string>
+    <string name="vemer_night_delta">Lower by</string>
+    <string name="vemer_night_start">From</string>
+    <string name="vemer_night_end">To</string>
+    <string name="vemer_frost">Frost protection</string>
+    <string name="vemer_frost_summary">The temperature kept while the thermostat is off (heating only)</string>
+    <string name="vemer_frost_on">Active</string>
+    <string name="vemer_frost_temp">Minimum temperature</string>
+    <string name="vemer_temp_alarms">Temperature alarms</string>
+    <string name="vemer_temp_alarms_summary">A text when the temperature stays too low or too high</string>
+    <string name="vemer_min_probe">Too cold: probe</string>
+    <string name="vemer_min_threshold">Too cold: below</string>
+    <string name="vemer_max_probe">Too hot: probe</string>
+    <string name="vemer_max_threshold">Too hot: above</string>
+    <string name="vemer_hysteresis">Margin before the alarm ends</string>
+    <string name="vemer_alarm_delay">For at least</string>
+    <string name="vemer_probe_int">Internal</string>
+    <string name="vemer_probe_ext">External</string>
+    <string name="vemer_contact">External contact alarm</string>
+    <string name="vemer_contact_summary">For a device wired to the external input (boiler lockout, gas detector…)</string>
+    <string name="vemer_contact_state">Alarm when the contact is</string>
+    <string name="vemer_contact_open">Open</string>
+    <string name="vemer_contact_closed">Closed</string>
+    <string name="vemer_contact_delay">For at least</string>
+    <string name="vemer_contact_text">Alarm text</string>
+    <string name="vemer_recipients">Who gets the alarms</string>
+    <string name="vemer_recipients_summary">Which phonebook numbers receive each alarm</string>
+    <string name="vemer_rcpt_min">Too cold</string>
+    <string name="vemer_rcpt_max">Too hot</string>
+    <string name="vemer_rcpt_ext">External contact</string>
+    <string name="vemer_rcpt_power">Power cut</string>
+    <string name="vemer_forward">Other messages</string>
+    <string name="vemer_forward_summary">Where the thermostat forwards texts it doesn\'t understand, such as the phone company\'s credit notices</string>
+    <string name="vemer_forward_to">Forward to</string>
+    <string name="vemer_forward_none">Nobody</string>
+    <string name="vemer_forward_n">Phonebook number %d</string>
+    <string name="vemer_sim">Thermostat\'s own number</string>
+    <string name="vemer_sim_summary">With it, the thermostat sets its clock by itself after a power cut</string>
+    <string name="vemer_sim_number">Number of the SIM in the thermostat</string>
+    <string name="vemer_password">Password</string>
+    <string name="vemer_password_summary">Needed to control the thermostat from numbers not in its phonebook</string>
+    <string name="vemer_password_new">New password (4 digits)</string>
+    <string name="vemer_clock">Set the clock</string>
+    <string name="vemer_clock_desc">The thermostat sets its date and time from this message, e.g. after a long power cut.</string>
+
+    <!-- Device settings -->
+    <string name="read_ago">Read from the device %s</string>
+    <string name="not_read">Not read from the device yet</string>
+    <string name="not_readable">The device can\'t report this: shown is what was last sent or reported</string>
+    <plurals name="read_from_device">
+        <item quantity="one">Read</item>
+        <item quantity="other">Read (%d SMS)</item>
+    </plurals>
+    <string name="maintenance">Maintenance</string>
+    <string name="confirm_code_change">If you mistype the new code, you could be locked out of the device. Send it?</string>
+
+    <!-- Messages -->
+    <string name="no_messages">No messages yet</string>
+    <string name="clear_messages">Clear messages</string>
+    <string name="alert">Alert</string>
+    <string name="raw_hint">Type a command…</string>
+    <string name="raw_confirm_title">Send by hand?</string>
+    <string name="raw_confirm_text">“%s” is sent to the device as it is, password not included.</string>
+
+    <!-- Notifications -->
+    <string name="channel_alerts">Device alerts</string>
+    <string name="channel_alerts_desc">Alarms, power cuts and other messages the devices send by themselves</string>
+    <string name="alert_public">New message from the device</string>
+
+    <!-- Lock -->
+    <string name="lock_title">TextRemote is locked</string>
+    <string name="unlock">Unlock</string>
+    <string name="lock_wrong">Wrong PIN</string>
+    <string name="lock_blocked">Too many attempts. Wait %d s</string>
+    <string name="lock_delete">Delete</string>
+    <string name="lock_biometric">Use fingerprint</string>
+    <string name="lock_use_pin">Use PIN</string>
+    <string name="lock_new_pin">Choose a PIN for the app</string>
+    <string name="lock_repeat_pin">Enter it again</string>
+    <string name="lock_immediately">Immediately</string>
+    <plurals name="lock_minutes">
+        <item quantity="one">After %d minute</item>
+        <item quantity="other">After %d minutes</item>
+    </plurals>
+
+    <!-- App settings -->
+    <string name="settings_security">Security</string>
+    <string name="settings_lock">Lock with a PIN</string>
+    <string name="settings_lock_desc">Ask for a PIN to open the app</string>
+    <string name="settings_biometric">Unlock with fingerprint</string>
+    <string name="settings_biometric_desc">Or face, as set up on the phone</string>
+    <string name="settings_lock_after">Lock again</string>
+    <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_widgets_skip">Widget buttons without unlocking</string>
+    <string name="settings_widgets_skip_desc">The home-screen widgets\' buttons work while the app is locked</string>
+    <string name="settings_home_screen">Home screen</string>
+    <string name="settings_confirm">Confirm widget buttons</string>
+    <string name="settings_confirm_desc">Ask before sending a command from a widget</string>
+    <string name="settings_open_single">Open the only device directly</string>
+    <string name="settings_open_single_desc">With one device, the app opens on it</string>
+    <string name="settings_widgets_how">Add a device to the home screen from its ⋮ menu, or a widget from the home screen\'s widget list.</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="settings_backup">Copy to another phone</string>
+    <string name="settings_export">Export devices</string>
+    <string name="settings_export_desc">Saves the devices to a file, their codes included: keep it safe</string>
+    <string name="settings_import">Import devices</string>
+    <string name="settings_import_desc">Adds the devices from an exported file</string>
+    <string name="exported">Devices exported</string>
+    <string name="import_failed">This isn\'t a file of TextRemote devices</string>
+    <plurals name="imported">
+        <item quantity="one">%d device imported</item>
+        <item quantity="other">%d devices imported</item>
+    </plurals>
+    <string name="settings_about">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_source">Source code</string>
+    <string name="about_license">Free software under the GNU GPL v3 or later. Not affiliated with Chuango, Eminent or Vemer.</string>
+
+    <!-- Widgets -->
+    <string name="widget_alarm">Alarm</string>
+    <string name="widget_alarm_desc">State of an alarm system, with Arm, Home and Disarm</string>
+    <string name="widget_thermostat">Thermostat</string>
+    <string name="widget_thermostat_desc">Temperature of a thermostat, with on/off</string>
+    <string name="widget_no_device">Tap to choose a device</string>
+    <string name="widget_choose">Choose the device</string>
+    <string name="widget_none_alarm">Add an alarm system in TextRemote first.</string>
+    <string name="widget_none_thermostat">Add a thermostat in TextRemote first.</string>
+</resources>

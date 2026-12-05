@@ -1,0 +1,1 @@
+First release: Chuango G5 / Eminent EM8610 alarm and Vemer Thermo GSM thermostat, widgets, home-screen shortcuts, app lock.

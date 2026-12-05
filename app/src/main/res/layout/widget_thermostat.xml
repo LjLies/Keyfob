@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_soft"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/inside"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/widget_text"
+                android:textSize="30sp" />
+
+            <ImageView
+                android:id="@+id/flame"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_marginStart="6dp"
+                android:contentDescription="@string/thermo_heating_now"
+                android:src="@drawable/ic_flame"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_text"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/updated"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="@color/widget_text_soft"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/power"
+            style="@style/WidgetButton"
+            android:layout_width="72dp"
+            android:layout_height="0dp">
+            <ImageView style="@style/WidgetButtonIcon" android:src="@drawable/ic_power" />
+            <TextView android:id="@+id/power_label" style="@style/WidgetButtonText" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/refresh"
+            style="@style/WidgetButton"
+            android:layout_width="72dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp">
+            <ImageView style="@style/WidgetButtonIcon" android:src="@drawable/ic_refresh" />
+            <TextView style="@style/WidgetButtonText" android:text="@string/thermo_refresh_short" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

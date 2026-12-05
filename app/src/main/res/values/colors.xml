@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window behind the Compose screens (ui/Theme.kt) -->
+    <color name="window">#FBF8FF</color>
+
+    <color name="launcher_background">#3B4A8C</color>
+    <color name="launcher_foreground">#FFFFFF</color>
+    <color name="launcher_accent">#FFC86B</color>
+    <color name="shortcut_alarm">#9C3D3A</color>
+    <color name="shortcut_thermostat">#B5562A</color>
+
+    <color name="widget_bg">#F2F1FA</color>
+    <color name="widget_button">#DFE0F5</color>
+    <color name="widget_ripple">#333B4A8C</color>
+    <color name="widget_text">#1B1B21</color>
+    <color name="widget_text_soft">#5A5C6E</color>
+    <color name="widget_icon">#3B4A8C</color>
+</resources>
