@@ -241,10 +241,6 @@
     <string name="read_ago">Read from the device %s</string>
     <string name="not_read">Not read from the device yet</string>
     <string name="not_readable">The device can\'t report this: shown is what was last sent or reported</string>
-    <plurals name="read_from_device">
-        <item quantity="one">Read (1 SMS)</item>
-        <item quantity="other">Read (%d SMS)</item>
-    </plurals>
     <string name="maintenance">Maintenance</string>
     <plurals name="confirm_sms">
         <item quantity="one">This sends 1 SMS.</item>
@@ -352,4 +348,6 @@
     <string name="show_characters">Show the characters</string>
     <string name="reinterpret">Read again</string>
     <string name="close">Close</string>
+    <string name="read">Read</string>
+    <string name="read_all">Read all</string>
 </resources>

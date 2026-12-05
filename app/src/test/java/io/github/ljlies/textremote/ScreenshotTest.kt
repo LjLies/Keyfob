@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import io.github.ljlies.textremote.data.AppSettings
 import io.github.ljlies.textremote.data.Repository
 import io.github.ljlies.textremote.driver.AlarmCommands
@@ -73,7 +74,7 @@ class ScreenshotTest {
         }
     }
 
-    private fun shoot(name: String, dark: Boolean = false, click: String? = null, content: @Composable () -> Unit) {
+    private fun shoot(name: String, dark: Boolean = false, click: String? = null, then: () -> Unit = {}, content: @Composable () -> Unit) {
         val dir = System.getProperty("screenshots")
         assumeTrue(dir != null)
         compose.mainClock.autoAdvance = click != null
@@ -81,6 +82,8 @@ class ScreenshotTest {
         compose.mainClock.advanceTimeBy(500)
         if (click != null) {
             compose.onNodeWithText(click, useUnmergedTree = true).performClick()
+            compose.waitForIdle()
+            then()
             compose.waitForIdle()
         }
         compose.waitForIdle()
@@ -145,6 +148,15 @@ class ScreenshotTest {
     }
 
     @Test fun homeDark() = shoot("home-dark", dark = true) { HomeScreen(repo.devices.value, repo.log.value, nav(), perms, repo) }
+
+    /** A form with an edit: Undo, Read and Send in Italian (the longest labels). */
+    @Test @Config(qualifiers = "it-w411dp-h1800dp-xhdpi")
+    fun zonesEditedIt() = shoot("zones-edited-it", click = "Nomi delle zone", then = {
+        compose.onNodeWithText("Zona 2").performTextInput("Cucina")
+    }) {
+        val d = repo.device("a")!!
+        DeviceSettingsScreen(d.copy(values = d.values + ("zone1" to "Porta principale")), repo.log.value, nav(), repo)
+    }
 
     @Test fun lock() = shoot("lock") { LockScreen("TextRemote is locked", { false }, onBiometric = {}, submitLabel = "Unlock") }
 

@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.WarningAmber
@@ -180,14 +181,27 @@ private fun GroupCard(device: Device, group: SettingGroup, repo: Repository, now
                     }) { Icon(Icons.Default.Download, what) }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                if (changed) TextButton(onClick = { edits.clear() }) { Text(stringResource(R.string.undo)) }
-                if (reads > 0) OutlinedButton(onClick = {
-                    gate.run(device.name, readWhat, sms = reads) { edits.clear(); repo.readGroup(device.id, group) }
-                }) {
-                    Text(pluralStringResource(R.plurals.read_from_device, reads, reads))
+            // Undo on the left, as an icon; Read and Send on the right, wrapping when too long
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (changed) IconButton(onClick = { edits.clear() }) {
+                    Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.undo))
                 }
-                Button(enabled = changed && valid, onClick = { confirming = true }) { Text(stringResource(R.string.send)) }
+                FlowRow(
+                    Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (reads > 0) OutlinedButton(onClick = {
+                        gate.run(device.name, readWhat, sms = reads) { edits.clear(); repo.readGroup(device.id, group) }
+                    }) {
+                        // The SMS count is in the confirmation; "all" when the fields have their own
+                        val singles = group.fields.any { driver.readField(device, group, it) != null }
+                        Text(stringResource(if (singles) R.string.read_all else R.string.read), maxLines = 1)
+                    }
+                    Button(enabled = changed && valid, onClick = { confirming = true }) {
+                        Text(stringResource(R.string.send), maxLines = 1)
+                    }
+                }
             }
         }
     }

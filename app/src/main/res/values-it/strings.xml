@@ -239,11 +239,6 @@
     <string name="read_ago">Letto dal dispositivo %s</string>
     <string name="not_read">Non ancora letto dal dispositivo</string>
     <string name="not_readable">Il dispositivo non lo comunica: è mostrato l\'ultimo valore inviato o ricevuto</string>
-    <plurals name="read_from_device">
-        <item quantity="one">Leggi (1 SMS)</item>
-        <item quantity="many">Leggi (%d SMS)</item>
-        <item quantity="other">Leggi (%d SMS)</item>
-    </plurals>
     <string name="maintenance">Manutenzione</string>
     <plurals name="confirm_sms">
         <item quantity="one">Verrà inviato 1 SMS.</item>
@@ -355,4 +350,6 @@
     <string name="show_characters">Mostra i caratteri</string>
     <string name="reinterpret">Rileggi</string>
     <string name="close">Chiudi</string>
+    <string name="read">Leggi</string>
+    <string name="read_all">Leggi tutto</string>
 </resources>
