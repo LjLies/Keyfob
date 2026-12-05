@@ -67,4 +67,6 @@ data class LogEntry(
     val replied: Boolean = false,
     /** Incoming: a message the device sent on its own (an alarm, a power failure...). */
     val event: Boolean = false,
+    /** Incoming, in debug builds: how it was interpreted. */
+    val trace: String? = null,
 )

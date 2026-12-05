@@ -351,4 +351,8 @@
     <string name="settings_simple_desc">Solo i comandi di tutti i giorni: niente impostazioni dei dispositivi, modifiche o interruttore della riduzione notturna. Per i telefoni da cui non vanno cambiate per errore.</string>
     <string name="settings_confirm_all">Conferma ogni comando</string>
     <string name="settings_confirm_all_desc">Prima di inviare qualsiasi cosa, dice cosa fa e quanti SMS costa. I comandi che richiedono più di un SMS vengono sempre confermati.</string>
+    <string name="copy">Copia</string>
+    <string name="show_characters">Mostra i caratteri</string>
+    <string name="reinterpret">Rileggi</string>
+    <string name="close">Chiudi</string>
 </resources>

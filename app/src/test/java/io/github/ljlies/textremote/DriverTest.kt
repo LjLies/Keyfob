@@ -354,4 +354,21 @@ class DriverTest {
         assertFalse(status.event)
         assertEquals("8", status.values["zoneDelay"])
     }
+
+    @Test
+    fun anyColonWillDo() {
+        val em = g5.copy(model = EminentEM8610.id)
+        // Unicode's colon lookalikes, and invisible characters around
+        for (colon in listOf(":", "\uFF1A", "\uFE55", "\uFE13", "\u2236", "\uA789", "\u02D0")) {
+            val r = EminentEM8610.interpret(em, "\uFEFFNome zona 1$colon\r\nPorta uno\u200B", "91")
+            assertTrue("U+%04X".format(colon[0].code), r.matched)
+            assertEquals("Porta uno", r.values["zone1"])
+            assertEquals("Nome zona 1$colon\nPorta due",
+                EminentEM8610.write(em.copy(templates = mapOf(r.template!!), values = r.values),
+                    EminentEM8610.groups.first { it.id == "zones" }, mapOf("zone1" to "Porta due")).send.single().text)
+        }
+        // An alarm from a zone with its default name stays an alarm
+        assertTrue(EminentEM8610.interpret(em, "Allarme zona 1", null).event)
+        assertTrue(EminentEM8610.interpret(em, "Allarme zona 1", "91").let { !it.matched })
+    }
 }

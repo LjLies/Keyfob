@@ -33,6 +33,8 @@ class Repository(
     private val sender: Sender,
     private val listener: Listener = object : Listener {},
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Whether received messages keep a record of how they were interpreted (debug builds). */
+    private val trace: Boolean = false,
 ) {
     /** Sends an SMS for [entry]; reports back with [onSendStatus]. */
     fun interface Sender {
@@ -268,8 +270,16 @@ class Repository(
             }.sortedBy { it.time }
             var answered: LogEntry? = null
             var meaning = driver.interpret(device, text, null)
+            val notes = if (trace) StringBuilder() else null
+            notes?.appendLine("model ${device.model}, received ${time}")
+            notes?.appendLine("sent in the last 20 min:")
+            _log.value.filter { it.deviceId == device.id && !it.incoming && time - it.time in -60_000..20 * 60_000 }.forEach {
+                notes?.appendLine("  ${it.command} \"${it.text.replace("\n", "⏎")}\" ${it.status} replied=${it.replied} ${(time - it.time) / 1000}s ago")
+            }
+            notes?.appendLine("unasked → ${describe(meaning)}")
             for (w in waiting) {
                 val m = driver.interpret(device, text, w.command)
+                notes?.appendLine("as reply to ${w.command} → ${describe(m)}")
                 if (m.matched) { answered = w; meaning = m; break }
             }
             // A reply to a raw message: the oldest one waiting
@@ -303,13 +313,55 @@ class Repository(
                 it.deviceId == device.id && it.incoming && it.command != null && time - it.time in 0..120_000
             }?.command else null
             val entry = LogEntry(id = nextId(), deviceId = device.id, time = time, incoming = true,
-                text = text, event = meaning.event && answered == null, command = answered?.command ?: continued)
+                text = text, event = meaning.event && answered == null, command = answered?.command ?: continued,
+                trace = notes?.toString())
             setLog(_log.value.map { if (it.id == answered?.id) it.copy(replied = true) else it } + entry)
             updated to entry
         }
         pendingFollowUps.forEach { (d, o) -> send(d, listOf(o)) }
         if (result.second.event) listener.event(result.first, result.second)
         return true
+    }
+
+    private fun describe(m: io.github.ljlies.textremote.driver.Interpretation) =
+        "matched=${m.matched} event=${m.event} error=${m.error} values=${m.values} template=${m.template?.first}"
+
+    /**
+     * Reads a received message again (after an update that understands it better): as the reply
+     * to a command sent shortly before it, or as a message of the device's own. Returns whether
+     * it now answers a command.
+     */
+    fun reinterpret(entryId: Long): Boolean = synchronized(lock) {
+        val entry = _log.value.firstOrNull { it.id == entryId && it.incoming } ?: return false
+        val device = device(entry.deviceId) ?: return false
+        val driver = Drivers.of(device)
+        val before = _log.value.filter {
+            it.deviceId == device.id && !it.incoming && it.command != null && it.command != RAW &&
+                entry.time - it.time in -60_000..REPLY_WINDOW
+        }.sortedByDescending { it.time }
+        var answered: LogEntry? = null
+        var meaning = driver.interpret(device, entry.text, null)
+        val notes = if (trace) StringBuilder("read again\nunasked → ${describe(meaning)}\n") else null
+        for (o in before) {
+            val m = driver.interpret(device, entry.text, o.command)
+            notes?.appendLine("as reply to ${o.command} → ${describe(m)}")
+            if (m.matched) { answered = o; meaning = m; break }
+        }
+        var updated = device.copy(
+            values = device.values + meaning.values,
+            updated = device.updated + meaning.refreshed.associateWith { entry.time },
+        )
+        meaning.template?.let { (cmd, t) -> updated = updated.copy(templates = updated.templates + (cmd to t)) }
+        update(device.id) { updated }
+        setLog(_log.value.map {
+            when (it.id) {
+                entry.id -> it.copy(event = meaning.event && answered == null, command = answered?.command,
+                    trace = notes?.toString() ?: it.trace)
+                answered?.id -> it.copy(replied = true)
+                else -> it
+            }
+        })
+        answered != null
     }
 
     /** The oldest message to [deviceId] still waiting for a reply, if recent. */
@@ -332,6 +384,6 @@ class Repository(
         const val AWAIT_SHOWN = 5 * 60_000L
 
         fun create(context: Context, sender: Sender, listener: Listener) =
-            Repository(context.filesDir, sender, listener)
+            Repository(context.filesDir, sender, listener, trace = io.github.ljlies.textremote.BuildConfig.DEBUG)
     }
 }

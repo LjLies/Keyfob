@@ -135,7 +135,8 @@ fun AppSettingsScreen(settings: AppSettings, repo: Repository, nav: Nav) {
             ClickRow(R.string.settings_import, stringResource(R.string.settings_import_desc)) { import.launch(arrayOf("application/json", "*/*")) }
 
             Heading(R.string.settings_about)
-            ClickRow(R.string.app_name, stringResource(R.string.about_version, BuildConfig.VERSION_NAME)) {}
+            ClickRow(R.string.app_name, stringResource(R.string.about_version, BuildConfig.VERSION_NAME) +
+                BuildConfig.BUILD_STAMP.takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()) {}
             ClickRow(R.string.about_source, BuildConfig.SOURCE_URL) {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.SOURCE_URL)))
             }

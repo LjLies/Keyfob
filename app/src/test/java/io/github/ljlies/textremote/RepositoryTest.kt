@@ -154,4 +154,28 @@ class RepositoryTest {
         r.command("t", ThermostatCommands.ON)
         assertEquals("1234 TERMO ON", sent.last().text)
     }
+
+    @Test
+    fun zoneReplyWithFullWidthColon() {
+        val r = repo()
+        r.saveDevice(alarm.copy(model = io.github.ljlies.textremote.driver.EminentEM8610.id))
+        r.readGroup("a", io.github.ljlies.textremote.driver.EminentEM8610.groups.first { it.id == "zones" }.let { g ->
+            io.github.ljlies.textremote.driver.SettingGroup(g.id, g.title, g.summary, g.fields.take(1)) })
+        now += 20_000
+        r.onSmsReceived("3331111111", "Nome zona 1\uFF1A\nPorta uno")
+        assertTrue(events.isEmpty())
+        assertEquals("Porta uno", r.device("a")!!.values["zone1"])
+    }
+
+    @Test
+    fun readAgain() {
+        val r = repo()
+        r.saveDevice(alarm)
+        r.command("a", AlarmCommands.STATUS)
+        // As an older version stored it: an alert
+        r.onSmsReceived("3331111111", "Sistema disattivato.")
+        val reply = r.log.value.first { it.incoming }
+        assertTrue(r.reinterpret(reply.id))
+        assertFalse(r.log.value.first { it.id == reply.id }.event)
+    }
 }

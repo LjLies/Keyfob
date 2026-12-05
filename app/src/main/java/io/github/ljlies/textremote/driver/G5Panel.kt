@@ -197,16 +197,17 @@ open class G5Panel(
         for (other in '1'..'9') {
             val t = device.templates["9$other"] ?: continue
             val i = t.indexOf(other)
-            if (i < 0 || i > t.indexOfAny(Template.COLONS)) continue
+            val colon = t.indexOfFirst { Template.isColon(it) }
+            if (i < 0 || (colon >= 0 && i > colon)) continue
             return t.substring(0, i) + zone + t.substring(i + 1)
         }
         return null
     }
 
     override fun interpret(device: Device, text: String, command: String?): Interpretation {
-        val body = text.trim()
-        // Looked at with plain colons (the panel can use full-width ones); templates keep its own
-        val lines = body.replace('：', ':').lines().map { it.trim() }.filter { it.isNotEmpty() }
+        val body = Template.clean(text).trim()
+        // Looked at with plain colons (the panel can use others); templates keep its own
+        val lines = Template.plainColons(body).lines().map { it.trim() }.filter { it.isNotEmpty() }
         if (lines.isEmpty()) return Interpretation()
 
         // Status: the arm state, then the main settings
@@ -223,7 +224,7 @@ open class G5Panel(
         }
 
         // A settings template
-        if (command != null && command in SLOTS && body.indexOfAny(Template.COLONS) >= 0 && sameZone(command, lines[0])) {
+        if (command != null && command in SLOTS && body.any { Template.isColon(it) } && sameZone(command, lines[0])) {
             val keys = SLOTS.getValue(command)
             val slots = Template(body).slots
             if (slots.size >= keys.size) {
@@ -266,21 +267,27 @@ open class G5Panel(
      * command that wasn't waiting any more).
      */
     private fun guessTemplate(body: String): String? {
-        val first = body.lineSequence().first().trim().replace('：', ':')
+        val first = Template.plainColons(body.lineSequence().first().trim())
         return when {
             first.uppercase() == "TEL:" -> "5"
             first.uppercase() == "SMS:" -> "6"
-            else -> ZONE_LABEL.find(first)?.let { "9${it.groupValues[1]}" }
+            else -> zoneOf(first)?.let { "9$it" }
         }
     }
 
-    /** "Nome zona 1:", "Zone1 name:": a zone name's message, with its zone. */
-    private val ZONE_LABEL = Regex("""^[^:]*?\b(?:zon[ea])\s*([1-9])\b[^:]*:""", RegexOption.IGNORE_CASE)
+    /**
+     * "Nome zona 1:", "Zone1 name:": a zone name's message, with its zone. Only with the colon:
+     * an alarm from a zone with its default name is "Allarme zona 1".
+     */
+    private val ZONE_LABEL = Regex("""^[^:]*?\b(?:zon[ea])\s*([1-9])(?!\d)[^:\d]*:""", RegexOption.IGNORE_CASE)
+
+    /** The zone of a zone name's message, from its first line (with plain colons). */
+    private fun zoneOf(firstLine: String): String? = ZONE_LABEL.find(firstLine)?.groupValues?.get(1)
 
     /** Whether a zone name's message is for [command]'s zone (always true for the rest). */
     private fun sameZone(command: String, firstLine: String): Boolean {
         if (command.length != 2 || command[0] != '9') return true
-        val zone = ZONE_LABEL.find(firstLine)?.groupValues?.get(1) ?: return true
+        val zone = zoneOf(firstLine) ?: return true
         return zone == command.substring(1)
     }
 

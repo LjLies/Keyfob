@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -61,7 +64,13 @@ android {
     }
 
     buildTypes {
+        // Debug builds say when they were built (Settings → About), to tell them apart
+        debug {
+            buildConfigField("String", "BUILD_STAMP",
+                "\"" + LocalDateTime.now().withNano(0).toString().replace('T', ' ') + "\"")
+        }
         release {
+            buildConfigField("String", "BUILD_STAMP", "\"\"")
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true

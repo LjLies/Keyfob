@@ -4,7 +4,11 @@
 package io.github.ljlies.textremote.ui
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -73,7 +77,9 @@ fun MessagesScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposito
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(mine, key = { it.id }) { e -> Bubble(e, driver.mask(device, e.text), logLabel(driver, e)) }
+                items(mine, key = { it.id }) { e ->
+                    Bubble(e, driver.mask(device, e.text), logLabel(driver, e), onReinterpret = { repo.reinterpret(e.id) })
+                }
             }
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
@@ -106,9 +112,13 @@ fun MessagesScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposito
 }
 
 @Composable
-private fun Bubble(e: LogEntry, text: String, label: String?) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun Bubble(e: LogEntry, text: String, label: String?, onReinterpret: () -> Unit) {
     val context = LocalContext.current
     val c = MaterialTheme.colorScheme
+    var menu by remember { mutableStateOf(false) }
+    var characters by remember { mutableStateOf(false) }
+    if (characters) CharactersDialog(text, e.trace) { characters = false }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (e.incoming) Arrangement.Start else Arrangement.End) {
         Surface(
             color = when {
@@ -117,8 +127,23 @@ private fun Bubble(e: LogEntry, text: String, label: String?) {
                 else -> c.primaryContainer
             },
             shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.widthIn(max = 300.dp),
+            modifier = Modifier.widthIn(max = 300.dp).clip(MaterialTheme.shapes.medium)
+                .combinedClickable(onClick = {}, onLongClick = { menu = true }),
         ) {
+            // Long press: copy it, see exactly what it's made of, read it again
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.copy)) }, onClick = {
+                    menu = false
+                    val clip = context.getSystemService(android.content.ClipboardManager::class.java)
+                    clip.setPrimaryClip(android.content.ClipData.newPlainText(null, text))
+                })
+                androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.show_characters)) }, onClick = {
+                    menu = false; characters = true
+                })
+                if (e.incoming) androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.reinterpret)) }, onClick = {
+                    menu = false; onReinterpret()
+                })
+            }
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                 if (label != null && !e.event) Text(
                     if (e.incoming) "↩ $label" else label,
@@ -165,4 +190,34 @@ private fun logLabel(driver: io.github.ljlies.textremote.driver.Driver, e: LogEn
         io.github.ljlies.textremote.driver.CommandLabel.Kind.READ -> stringResource(R.string.log_read, name)
         io.github.ljlies.textremote.driver.CommandLabel.Kind.WRITE -> stringResource(R.string.log_write, name)
     }
+}
+
+/**
+ * A message's characters as they are: anything but plain printable ASCII shown as its Unicode
+ * code point (for telling lookalike characters and invisible ones apart).
+ */
+@Composable
+private fun CharactersDialog(text: String, trace: String?, onDismiss: () -> Unit) {
+    val shown = buildString {
+        for (ch in text) {
+            when {
+                ch == '\n' -> append("⏎\n")
+                ch.code in 0x20..0x7e -> append(ch)
+                else -> append("[U+%04X]".format(ch.code))
+            }
+        }
+        // Debug builds: how it was interpreted
+        if (trace != null) append("\n\n").append(trace)
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.show_characters)) },
+        text = {
+            androidx.compose.foundation.text.selection.SelectionContainer(Modifier.verticalScroll(rememberScrollState())) {
+                Text(shown, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+    )
 }
