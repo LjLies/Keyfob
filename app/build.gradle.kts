@@ -67,7 +67,7 @@ android {
         // Debug builds say when they were built (Settings → About), to tell them apart
         debug {
             buildConfigField("String", "BUILD_STAMP",
-                "\"" + LocalDateTime.now().withNano(0).toString().replace('T', ' ') + "\"")
+                "\"" + LocalDateTime.now(ZoneOffset.UTC).withNano(0).toString().replace('T', ' ') + " UTC\"")
         }
         release {
             buildConfigField("String", "BUILD_STAMP", "\"\"")
