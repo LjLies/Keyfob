@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TextRemote"
+rootProject.name = "Keyfob"
 include(":app")

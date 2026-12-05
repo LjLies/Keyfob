@@ -1,8 +1,8 @@
-# TextRemote
+# Keyfob
 
-An Android remote control for devices that are controlled by SMS: alarm systems, thermostats,
-and the like. Instead of typing cryptic messages ("1234 TERMO INFO", "0"), you get big buttons
-and a readable state. TextRemote sends the right SMS and reads the device's replies for you.
+Like the keyfob that arms and disarms an alarm, but on your phone and for anything controlled by
+SMS: alarm systems, thermostats, and the like. Instead of typing cryptic messages ("1234 TERMO INFO", "0"), you get big buttons
+and a readable state. Keyfob sends the right SMS and reads the device's replies for you.
 
 Built for families sharing devices: each device can get its own icon and widget on the home
 screen. A PIN or fingerprint can protect the app. The devices' own codes are stored once and
@@ -63,7 +63,7 @@ answers nothing is an alert.
 
 Some devices change their settings in an unusual way. The Chuango G5 sends its current values as
 a message, which is meant to be edited and sent back, and that message is worded in the panel's
-language. TextRemote edits the panel's own message, so it works whatever the language. It keeps
+language. Keyfob edits the panel's own message, so it works whatever the language. It keeps
 the message for the next change, so only the first change of each setting costs an extra SMS.
 
 The devices, their state and the message log are stored as JSON in the app's private storage.

@@ -23,13 +23,13 @@ val releaseStoreFile = signingSetting("releaseStoreFile", "RELEASE_STORE_FILE")
     ?.let { if (it.startsWith("~/")) System.getProperty("user.home") + it.substring(1) else it }
 
 android {
-    namespace = "io.github.ljlies.textremote"
+    namespace = "io.github.ljlies.keyfob"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "io.github.ljlies.textremote"
+        applicationId = "io.github.ljlies.keyfob"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

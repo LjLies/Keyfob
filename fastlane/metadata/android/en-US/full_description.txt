@@ -1,4 +1,4 @@
-<p>TextRemote controls devices that work by SMS, such as GSM alarm systems and thermostats, with big buttons instead of cryptic text messages. It sends the right SMS, reads the replies and shows the device's state.</p>
+<p>Like the keyfob that arms and disarms an alarm, but on your phone: Keyfob controls devices that work by SMS, such as GSM alarm systems and thermostats, with big buttons instead of cryptic text messages. It sends the right SMS, reads the replies and shows the device's state.</p>
 <p><b>Supported devices</b></p>
 <ul>
 <li>Chuango G5 / Eminent EM8610 GSM alarm system: arm, disarm, home mode, status, call-back, and all of its settings</li>

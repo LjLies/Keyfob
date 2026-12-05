@@ -47,13 +47,13 @@
     <string name="add_alarm">Aggiungi un antifurto</string>
     <string name="add_thermostat">Aggiungi un termostato</string>
     <string name="welcome_title">Telecomandi via SMS</string>
-    <string name="welcome_text">Comanda antifurto e termostato con dei semplici pulsanti. TextRemote manda loro gli SMS giusti e ne legge le risposte al posto tuo.</string>
+    <string name="welcome_text">Comanda antifurto e termostato con dei semplici pulsanti. L\'app manda loro gli SMS giusti e ne legge le risposte al posto tuo.</string>
     <string name="type_alarm">Antifurto</string>
     <string name="type_alarm_desc">Inserisci, disinserisci, modalità casa, allarmi</string>
     <string name="type_thermostat">Termostato</string>
     <string name="type_thermostat_desc">Temperatura, acceso/spento, riduzione notturna</string>
     <string name="permissions_title">Servono dei permessi</string>
-    <string name="permissions_sms">TextRemote deve inviare SMS ai tuoi dispositivi e leggerne le risposte. Legge solo i messaggi dei tuoi dispositivi.</string>
+    <string name="permissions_sms">L\'app deve inviare SMS ai tuoi dispositivi e leggerne le risposte. Legge solo i messaggi dei tuoi dispositivi.</string>
     <string name="permissions_notifications">Consenti le notifiche, per sapere quando un dispositivo manda un allarme.</string>
 
     <!-- Configurazione dispositivo -->
@@ -95,7 +95,7 @@
     <string name="alarm_call_confirm">L\'antifurto chiamerà questo telefono tra poco.</string>
 
     <!-- Chuango G5 -->
-    <string name="g5_setup_note">Inserisci una SIM con la richiesta del PIN disattivata e senza segreteria. Solo i numeri memorizzati nell\'antifurto (Numeri da chiamare) possono cambiarne le impostazioni: aggiungi prima questo telefono lì. L\'antifurto risponde nella sua lingua: TextRemote capisce meglio l\'italiano e l\'inglese.\n\nPer cambiare un\'impostazione, l\'antifurto deve prima mandare i valori attuali, che TextRemote modifica e rimanda da sola: il primo cambio di ogni impostazione costa due SMS, i successivi uno.</string>
+    <string name="g5_setup_note">Inserisci una SIM con la richiesta del PIN disattivata e senza segreteria. Solo i numeri memorizzati nell\'antifurto (Numeri da chiamare) possono cambiarne le impostazioni: aggiungi prima questo telefono lì. L\'antifurto risponde nella sua lingua: Keyfob capisce meglio l\'italiano e l\'inglese.\n\nPer cambiare un\'impostazione, l\'antifurto deve prima mandare i valori attuali, che l\'app modifica e rimanda da sola: il primo cambio di ogni impostazione costa due SMS, i successivi uno.</string>
     <string name="g5_tel">Numeri da chiamare</string>
     <string name="g5_tel_summary">Chiamati quando scatta l\'allarme; possono anche cambiare le impostazioni</string>
     <string name="g5_sms">Numeri per gli SMS d\'allarme</string>
@@ -265,7 +265,7 @@
     <string name="alert_public">Nuovo messaggio dal dispositivo</string>
 
     <!-- Blocco -->
-    <string name="lock_title">TextRemote è bloccata</string>
+    <string name="lock_title">L\'app è bloccata</string>
     <string name="unlock">Sblocca</string>
     <string name="lock_wrong">PIN sbagliato</string>
     <string name="lock_blocked">Troppi tentativi. Attendi %d s</string>
@@ -305,7 +305,7 @@
     <string name="settings_import">Importa i dispositivi</string>
     <string name="settings_import_desc">Aggiunge i dispositivi da un file esportato</string>
     <string name="exported">Dispositivi esportati</string>
-    <string name="import_failed">Non è un file di dispositivi di TextRemote</string>
+    <string name="import_failed">Non è un file di dispositivi esportato dall\'app</string>
     <plurals name="imported">
         <item quantity="one">%d dispositivo importato</item>
         <item quantity="many">%d dispositivi importati</item>
@@ -323,8 +323,8 @@
     <string name="widget_thermostat_desc">Temperatura di un termostato, con accensione e spegnimento</string>
     <string name="widget_no_device">Tocca per scegliere un dispositivo</string>
     <string name="widget_choose">Scegli il dispositivo</string>
-    <string name="widget_none_alarm">Aggiungi prima un antifurto in TextRemote.</string>
-    <string name="widget_none_thermostat">Aggiungi prima un termostato in TextRemote.</string>
+    <string name="widget_none_alarm">Aggiungi prima un antifurto nell\'app.</string>
+    <string name="widget_none_thermostat">Aggiungi prima un termostato nell\'app.</string>
 
     <!-- Dalla 0.1.0-beta1 -->
     <string name="dismiss">Chiudi</string>

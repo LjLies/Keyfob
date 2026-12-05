@@ -4,7 +4,13 @@ The app side is ready: signed releases are published by `.github/workflows/build
 [README.md](../README.md)), and `fastlane/metadata/android/` has the texts, changelogs, icon and
 screenshots in English and Italian. `tools/screenshots.sh` renders the screenshots again.
 
-To add the app to [LjLies/LjL-Droid](https://github.com/LjLies/LjL-Droid), once a release exists:
+The app was called TextRemote (`io.github.ljlies.textremote`) until just before its first
+release; it was never published under that name. Its GitHub repository is still
+`LjLies/TextRemote` (if renamed, GitHub redirects the old address, API included).
+
+To add the app to [LjLies/LjL-Droid](https://github.com/LjLies/LjL-Droid), once a release exists
+(where it was added as TextRemote, replace `metadata/io.github.ljlies.textremote.yml` and
+`metadata/io.github.ljlies.textremote/` with the files below):
 
 1. In `apps.yml`, add:
 
@@ -12,7 +18,7 @@ To add the app to [LjLies/LjL-Droid](https://github.com/LjLies/LjL-Droid), once 
      - repo: LjLies/TextRemote
    ```
 
-2. Add `metadata/io.github.ljlies.textremote.yml`:
+2. Add `metadata/io.github.ljlies.keyfob.yml`:
 
    ```yaml
    Categories:
@@ -31,7 +37,7 @@ To add the app to [LjLies/LjL-Droid](https://github.com/LjLies/LjL-Droid), once 
    AllowedAPKSigningKeys: d89130456f9839955a2ea4ba5999cb0fffd881c3933142803b950b8ee8bbf549
    ```
 
-3. Add `metadata/io.github.ljlies.textremote/en-US/icon.png`: the same file as
+3. Add `metadata/io.github.ljlies.keyfob/en-US/icon.png`: the same file as
    `fastlane/metadata/android/en-US/images/icon.png` here (its source is `docs/artwork/icon.svg`).
 4. Add the app to the table in LjL-Droid's README.
 

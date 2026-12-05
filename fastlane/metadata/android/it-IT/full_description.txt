@@ -1,4 +1,4 @@
-<p>TextRemote comanda i dispositivi che funzionano via SMS, come antifurto e termostati GSM, con dei grandi pulsanti al posto di messaggi incomprensibili. Invia gli SMS giusti, ne legge le risposte e mostra lo stato del dispositivo.</p>
+<p>Come il telecomando portachiavi di un antifurto, ma sul telefono: Keyfob comanda i dispositivi che funzionano via SMS, come antifurto e termostati GSM, con dei grandi pulsanti al posto di messaggi incomprensibili. Invia gli SMS giusti, ne legge le risposte e mostra lo stato del dispositivo.</p>
 <p><b>Dispositivi supportati</b></p>
 <ul>
 <li>Antifurto GSM Chuango G5 / Eminent EM8610: inserimento, disinserimento, modalità casa, stato, richiamata e tutte le impostazioni</li>

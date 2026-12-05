@@ -1,7 +1,7 @@
 # Device protocols
 
 What each supported device's SMS look like, as implemented in its driver
-(`app/src/main/java/io/github/ljlies/textremote/driver/`). The sources are the devices' user
+(`app/src/main/java/io/github/ljlies/keyfob/driver/`). The sources are the devices' user
 manuals. Where a manual says nothing, this file says what was assumed, so that a test on the real
 device can confirm it or correct it.
 

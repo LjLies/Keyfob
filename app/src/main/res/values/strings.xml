@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">TextRemote</string>
+    <string name="app_name" translatable="false">Keyfob</string>
 
     <!-- General -->
     <string name="back">Back</string>
@@ -49,13 +49,13 @@
     <string name="add_alarm">Add an alarm system</string>
     <string name="add_thermostat">Add a thermostat</string>
     <string name="welcome_title">Remote controls by SMS</string>
-    <string name="welcome_text">Control your alarm system and thermostat with simple buttons. TextRemote sends them the right SMS and reads their replies for you.</string>
+    <string name="welcome_text">Control your alarm system and thermostat with simple buttons. Keyfob sends them the right SMS and reads their replies for you.</string>
     <string name="type_alarm">Alarm system</string>
     <string name="type_alarm_desc">Arm, disarm, home mode, alarms</string>
     <string name="type_thermostat">Thermostat</string>
     <string name="type_thermostat_desc">Temperature, on/off, night setback</string>
     <string name="permissions_title">Permissions needed</string>
-    <string name="permissions_sms">TextRemote needs to send SMS to your devices and to read their replies. Only messages from your devices are read.</string>
+    <string name="permissions_sms">Keyfob needs to send SMS to your devices and to read their replies. Only messages from your devices are read.</string>
     <string name="permissions_notifications">Allow notifications, to be told when a device sends an alarm.</string>
 
     <!-- Device setup -->
@@ -97,7 +97,7 @@
     <string name="alarm_call_confirm">The alarm will call this phone in a moment.</string>
 
     <!-- Chuango G5 -->
-    <string name="g5_setup_note">Insert a SIM with its PIN code request turned off and voicemail disabled. Only the phone numbers stored in the alarm (Alarm call numbers) can change its settings, so add this phone there first. The alarm replies in its own language: TextRemote understands English and Italian best.\n\nTo change a setting, the alarm first has to send its current values, which TextRemote edits and sends back by itself: the first change of each setting costs two SMS, the next ones one.</string>
+    <string name="g5_setup_note">Insert a SIM with its PIN code request turned off and voicemail disabled. Only the phone numbers stored in the alarm (Alarm call numbers) can change its settings, so add this phone there first. The alarm replies in its own language: Keyfob understands English and Italian best.\n\nTo change a setting, the alarm first has to send its current values, which Keyfob edits and sends back by itself: the first change of each setting costs two SMS, the next ones one.</string>
     <string name="g5_tel">Alarm call numbers</string>
     <string name="g5_tel_summary">Called when the alarm goes off; they can also change the settings</string>
     <string name="g5_sms">Alarm SMS numbers</string>
@@ -266,7 +266,7 @@
     <string name="alert_public">New message from the device</string>
 
     <!-- Lock -->
-    <string name="lock_title">TextRemote is locked</string>
+    <string name="lock_title">Keyfob is locked</string>
     <string name="unlock">Unlock</string>
     <string name="lock_wrong">Wrong PIN</string>
     <string name="lock_blocked">Too many attempts. Wait %d s</string>
@@ -305,7 +305,7 @@
     <string name="settings_import">Import devices</string>
     <string name="settings_import_desc">Adds the devices from an exported file</string>
     <string name="exported">Devices exported</string>
-    <string name="import_failed">This isn\'t a file of TextRemote devices</string>
+    <string name="import_failed">This isn\'t a file of Keyfob devices</string>
     <plurals name="imported">
         <item quantity="one">%d device imported</item>
         <item quantity="other">%d devices imported</item>
@@ -322,8 +322,8 @@
     <string name="widget_thermostat_desc">Temperature of a thermostat, with on/off</string>
     <string name="widget_no_device">Tap to choose a device</string>
     <string name="widget_choose">Choose the device</string>
-    <string name="widget_none_alarm">Add an alarm system in TextRemote first.</string>
-    <string name="widget_none_thermostat">Add a thermostat in TextRemote first.</string>
+    <string name="widget_none_alarm">Add an alarm system in Keyfob first.</string>
+    <string name="widget_none_thermostat">Add a thermostat in Keyfob first.</string>
 
     <!-- Since 0.1.0-beta1 -->
     <string name="dismiss">Dismiss</string>
