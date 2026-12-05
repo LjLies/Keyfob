@@ -33,7 +33,7 @@ class Template(text: String) {
         while (i < raw.size) {
             val line = raw[i]
             val numbered = NUMBERED.matchEntire(line)
-            val colon = line.lastIndexOf(':')
+            val colon = line.lastIndexOfAny(COLONS)
             when {
                 numbered != null -> out += Numbered(numbered.groupValues[1], numbered.groupValues[2].trim())
                 colon >= 0 && line.substring(colon + 1).isNotBlank() ->
@@ -48,7 +48,7 @@ class Template(text: String) {
                             out.removeAt(out.lastIndex)
                             out += Inline(line, "")
                         } else out += Value("")
-                    } else if (NUMBERED.matchEntire(next) == null && !next.contains(':')) {
+                    } else if (NUMBERED.matchEntire(next) == null && next.indexOfAny(COLONS) < 0) {
                         out += Value(next.trim())
                         i++
                     }
@@ -98,8 +98,14 @@ class Template(text: String) {
             else -> ""
         }
 
-    private companion object {
+    companion object {
+        /**
+         * Colons ending labels: Italian panels use the full-width one (U+FF1A) of East Asian
+         * character sets, and it's kept as it is in what is sent back.
+         */
+        val COLONS = charArrayOf(':', '：')
+
         // "1." or "1. " followed by the value; the prefix keeps the panel's own spacing
-        val NUMBERED = Regex("""^(\s*\d{1,2}\.\s?)(.*)$""")
+        private val NUMBERED = Regex("""^(\s*\d{1,2}\.\s?)(.*)$""")
     }
 }

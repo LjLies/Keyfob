@@ -70,7 +70,9 @@ as two messages, the state then `Ritardo entrata e uscita: 0sec`, `Ritardo singo
 `Volume sirena: 2`, `Durata suono sirena: 9min`, `Disattiva password: …`. The driver accepts the
 status in one message or two.
 
-`Sistema in modalità Home.`; settings confirmations end in `riuscita.`; the factory reset is
+Italian panels end labels with a full-width colon (`：`, U+FF1A), and put a zone's name on the
+line after its label: `Nome zona 1：` then `Porta principale`. Sent back the same way, with the
+new name, the change is accepted. `Sistema in modalità Home.`; settings confirmations end in `riuscita.`; the factory reset is
 confirmed with `Sono state ripristinate le impostazioni predefinite del sistema.`; sensor notices
 are the sensor's name with `Batteria scarica` or `Allarme sabotaggio`.
 

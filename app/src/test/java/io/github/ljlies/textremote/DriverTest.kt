@@ -98,7 +98,7 @@ class DriverTest {
     @Test
     fun g5ZoneTemplateFromAnotherZone() {
         val d = g5.copy(templates = mapOf("91" to "Zone1 name: Zone 1 alarm"))
-        assertEquals("Zone4 name:", ChuangoG5.templateFor(d, "94"))
+        assertEquals("Zone4 name: Zone 1 alarm", ChuangoG5.templateFor(d, "94"))
         val zones = ChuangoG5.groups.first { it.id == "zones" }
         val plan = ChuangoG5.write(d, zones, mapOf("zone4" to "Garage"))
         assertEquals(listOf("Zone4 name: Garage"), plan.send.map { it.text })
@@ -296,7 +296,7 @@ class DriverTest {
         // Italian, from Eminent's manual
         val zone = EminentEM8610.interpret(em, "Nome zona 1: Allarme zona 1", "91")
         assertEquals("Allarme zona 1", zone.values["zone1"])
-        assertEquals("Nome zona 4:", EminentEM8610.templateFor(em.copy(templates = mapOf(zone.template!!)), "94"))
+        assertEquals("Nome zona 4: Allarme zona 1", EminentEM8610.templateFor(em.copy(templates = mapOf(zone.template!!)), "94"))
         assertEquals(AlarmCommands.HOME_ARMED, EminentEM8610.interpret(em, "Sistema in modalità Home.", "2").values[AlarmCommands.STATE])
         assertTrue(EminentEM8610.interpret(em, "Modifica nome zona riuscita.", "set91").matched)
         assertTrue(EminentEM8610.interpret(em, "Sono state ripristinate le impostazioni predefinite del sistema.", "0000").matched)
@@ -321,5 +321,37 @@ class DriverTest {
         val mode = VemerThermoGsm.groups.first { it.id == "mode" }
         assertEquals(listOf("1234 TERMO RISCALDAMENTO"),
             VemerThermoGsm.write(thermo.copy(values = mapOf("mode" to "cool")), mode, mapOf("mode" to "heat")).send.map { it.text })
+    }
+
+    @Test
+    fun em8610FullWidthColon() {
+        // As a real EM8610 in Italian sends it: a full-width colon, and the name on its own line
+        val em = g5.copy(model = EminentEM8610.id)
+        val reply = "Nome zona 1\uFF1A\nPorta principale"
+        val r = EminentEM8610.interpret(em, reply, "91")
+        assertTrue(r.matched)
+        assertFalse(r.event)
+        assertEquals("Porta principale", r.values["zone1"])
+        // Sent back as it came, with the new name (as typed by hand, this worked)
+        val learned = em.copy(templates = mapOf(r.template!!), values = r.values)
+        val zones = EminentEM8610.groups.first { it.id == "zones" }
+        assertEquals(listOf("Nome zona 1\uFF1A\nPorta uno"),
+            EminentEM8610.write(learned, zones, mapOf("zone1" to "Porta uno")).send.map { it.text })
+        // Another zone's, made from it
+        assertEquals(listOf("Nome zona 3\uFF1A\nGarage"),
+            EminentEM8610.write(learned, zones, mapOf("zone1" to "Porta principale", "zone3" to "Garage")).send.map { it.text })
+        // Not another zone's reply
+        assertFalse(EminentEM8610.interpret(em, "Nome zona 2\uFF1A\nCucina", "91").matched)
+        // Unasked (sent from another app): a zone name, not an alert
+        val unasked = EminentEM8610.interpret(em, "Nome zona 1\uFF1A\nPorta uno", null)
+        assertFalse(unasked.event)
+        assertEquals("Porta uno", unasked.values["zone1"])
+        // A change's confirmation doesn't answer a read
+        assertFalse(EminentEM8610.interpret(em, "Modifica nome zona riuscita.", "91").matched)
+        assertTrue(EminentEM8610.interpret(em, "Modifica nome zona riuscita.", "set91").matched)
+        // Status lines with full-width colons
+        val status = EminentEM8610.interpret(em, "Ritardo entrata e uscita\uFF1A 0sec\nRitardo singola zona\uFF1A 8sec\nVolume sirena\uFF1A 2\nDurata suono sirena\uFF1A 9min\nDisattiva password\uFF1A 1234", null)
+        assertFalse(status.event)
+        assertEquals("8", status.values["zoneDelay"])
     }
 }

@@ -191,20 +191,22 @@ open class G5Panel(
             return null
         }
         if (cmd.length != 2 || cmd[0] != '9') return null
+        // The same message, with the zone number in its label changed (the value is replaced
+        // when filling it in)
         val zone = cmd[1]
         for (other in '1'..'9') {
             val t = device.templates["9$other"] ?: continue
-            val label = Template(t).firstLabel
-            val i = label.indexOf(other)
-            if (i < 0) continue
-            return label.substring(0, i) + zone + label.substring(i + 1)
+            val i = t.indexOf(other)
+            if (i < 0 || i > t.indexOfAny(Template.COLONS)) continue
+            return t.substring(0, i) + zone + t.substring(i + 1)
         }
         return null
     }
 
     override fun interpret(device: Device, text: String, command: String?): Interpretation {
         val body = text.trim()
-        val lines = body.lines().map { it.trim() }.filter { it.isNotEmpty() }
+        // Looked at with plain colons (the panel can use full-width ones); templates keep its own
+        val lines = body.replace('：', ':').lines().map { it.trim() }.filter { it.isNotEmpty() }
         if (lines.isEmpty()) return Interpretation()
 
         // Status: the arm state, then the main settings
@@ -221,7 +223,7 @@ open class G5Panel(
         }
 
         // A settings template
-        if (command != null && command in SLOTS && body.contains(':')) {
+        if (command != null && command in SLOTS && body.indexOfAny(Template.COLONS) >= 0 && sameZone(command, lines[0])) {
             val keys = SLOTS.getValue(command)
             val slots = Template(body).slots
             if (slots.size >= keys.size) {
@@ -247,8 +249,9 @@ open class G5Panel(
             }
         }
 
-        // Confirmations of settings, language, deletions
-        if (command != null && command !in setOf("0", "1", "2", "00") && CONFIRM.containsMatchIn(body)) {
+        // Confirmations of settings, language, deletions (not replies to reading them)
+        val changes = command != null && (command.startsWith("set") || command in setOf("lang", "21", "22", "23", "0000"))
+        if (changes && CONFIRM.containsMatchIn(body)) {
             return Interpretation(matched = true)
         }
         // "3" and "4" are answered with a call, not an SMS; anything else is the panel's own
@@ -258,14 +261,27 @@ open class G5Panel(
     private fun groupOf(command: String) =
         READS.entries.firstOrNull { command in it.value }?.key ?: command
 
-    /** Recognizes a template sent without being asked (e.g. replies to the panel's own app). */
+    /**
+     * Recognizes a template sent without being asked (e.g. asked for from another app, or a
+     * command that wasn't waiting any more).
+     */
     private fun guessTemplate(body: String): String? {
-        val first = body.lineSequence().first().trim().uppercase()
+        val first = body.lineSequence().first().trim().replace('：', ':')
         return when {
-            first == "TEL:" -> "5"
-            first == "SMS:" -> "6"
-            else -> null
+            first.uppercase() == "TEL:" -> "5"
+            first.uppercase() == "SMS:" -> "6"
+            else -> ZONE_LABEL.find(first)?.let { "9${it.groupValues[1]}" }
         }
+    }
+
+    /** "Nome zona 1:", "Zone1 name:": a zone name's message, with its zone. */
+    private val ZONE_LABEL = Regex("""^[^:]*?\b(?:zon[ea])\s*([1-9])\b[^:]*:""", RegexOption.IGNORE_CASE)
+
+    /** Whether a zone name's message is for [command]'s zone (always true for the rest). */
+    private fun sameZone(command: String, firstLine: String): Boolean {
+        if (command.length != 2 || command[0] != '9') return true
+        val zone = ZONE_LABEL.find(firstLine)?.groupValues?.get(1) ?: return true
+        return zone == command.substring(1)
     }
 
     /** Lines like "Volume sirena: 2", "Ritardo singola zona: 8sec": the second half of a status. */
