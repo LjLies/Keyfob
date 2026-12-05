@@ -100,9 +100,18 @@ fun EditDeviceScreen(existing: Device?, newType: DeviceType?, nav: Nav, repo: Re
         if (existing == null) nav.replace(Nav.device(id)) else nav.pop()
     }
 
+    // Leaving with changes asks first
+    var leaving by remember { mutableStateOf(false) }
+    val edited = name != (existing?.name ?: "") || phone != (existing?.phone ?: "") || pin != (existing?.pin ?: "") ||
+        sim != (existing?.subscriptionId ?: -1) || model != (existing?.model ?: drivers.first().id) ||
+        options.any { (k, v) -> v != (existing?.values?.get(k) ?: "") }
+    val back = { if (edited) leaving = true else nav.pop() }
+    androidx.activity.compose.BackHandler(onBack = back)
+
     Scaffold(topBar = {
-        Bar(stringResource(if (existing == null) R.string.add_device else R.string.edit_device), onBack = nav::pop) {
+        Bar(stringResource(if (existing == null) R.string.add_device else R.string.edit_device), onBack = back) {
             if (existing != null) IconButton(onClick = { deleting = true }) { Icon(Icons.Default.Delete, stringResource(R.string.delete)) }
+            TextButton(onClick = ::save) { Text(stringResource(R.string.save)) }
         }
     }) { padding ->
         Column(
@@ -194,6 +203,15 @@ fun EditDeviceScreen(existing: Device?, newType: DeviceType?, nav: Nav, repo: Re
             Button(onClick = ::save, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.save)) }
         }
     }
+
+    if (leaving) Confirm(
+        title = stringResource(R.string.discard_title),
+        text = null,
+        confirm = stringResource(R.string.discard),
+        destructive = true,
+        onConfirm = { nav.pop() },
+        onDismiss = { leaving = false },
+    )
 
     if (deleting && existing != null) Confirm(
         title = stringResource(R.string.delete_device_title, existing.name),

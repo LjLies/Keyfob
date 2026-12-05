@@ -5,6 +5,8 @@ package io.github.ljlies.textremote.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,7 +95,7 @@ fun HomeScreen(devices: List<Device>, log: List<LogEntry>, nav: Nav, permissions
             if (!permissions.sms || !permissions.notifications) item { PermissionCard(permissions) }
             if (devices.isEmpty()) item { Welcome(onAdd = { nav.push(Nav.new(it)) }) }
             items(devices, key = { it.id }) { d ->
-                DeviceCard(d, waiting = repo.awaiting(d.id, log) != null, now = now) { nav.push(Nav.device(d.id)) }
+                DeviceCard(d, waiting = repo.awaiting(d.id, log) != null, now = now, nav = nav)
             }
         }
     }
@@ -199,14 +201,26 @@ fun summaryOf(device: Device): String {
     }
 }
 
+/** A device: tapping opens it, long-pressing offers the rest (home screen, settings...). */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun DeviceCard(device: Device, waiting: Boolean, now: Long, onClick: () -> Unit) {
+private fun DeviceCard(device: Device, waiting: Boolean, now: Long, nav: Nav) {
     val look = lookOf(device)
+    var menu by remember { mutableStateOf(false) }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     Card(
-        onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         shape = MaterialTheme.shapes.large,
+        modifier = Modifier.clip(MaterialTheme.shapes.large).combinedClickable(
+            onClick = { nav.push(Nav.device(device.id)) },
+            onLongClick = {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                menu = true
+            },
+            onLongClickLabel = stringResource(R.string.more),
+        ),
     ) {
+        Box { DeviceActions(device, nav, menu, messages = true) { menu = false } }
         Row(Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(56.dp).background(look.container, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(look.icon, null, tint = look.content, modifier = Modifier.size(28.dp))

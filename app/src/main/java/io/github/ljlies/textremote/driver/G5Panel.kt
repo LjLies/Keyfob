@@ -11,18 +11,43 @@ import io.github.ljlies.textremote.driver.AlarmCommands.STATE
 import io.github.ljlies.textremote.model.Device
 import io.github.ljlies.textremote.model.DeviceType
 
+/** Chuango G5 (GSM), as in Chuango's manual: all four RFID tag names in one message. */
+object ChuangoG5 : G5Panel("chuango_g5", "Chuango G5 (GSM)", perTagRfid = false, languages = G5_LANGUAGES)
+
 /**
- * Chuango G5 GSM alarm panel, also sold as Eminent EM8610.
+ * Eminent EM8610 (e-Alarm), Chuango's G5 sold by Eminent: one message per RFID tag name ("101"…
+ * "104"), and only English, Dutch and Italian (Eminent's manual).
+ */
+object EminentEM8610 : G5Panel("eminent_em8610", "Eminent EM8610 (e-Alarm)", perTagRfid = true,
+    languages = G5_LANGUAGES.filter { it.value in setOf("0001", "0039", "0031") })
+
+/** Panel languages: the code sent to set them (the country's calling code). */
+private val G5_LANGUAGES = listOf(
+    Option("0001", R.string.lang_en), Option("0039", R.string.lang_it),
+    Option("0049", R.string.lang_de), Option("0033", R.string.lang_fr),
+    Option("0034", R.string.lang_es), Option("0031", R.string.lang_nl),
+    Option("0351", R.string.lang_pt), Option("0045", R.string.lang_da),
+    Option("0046", R.string.lang_sv), Option("0047", R.string.lang_no),
+    Option("0048", R.string.lang_pl), Option("0036", R.string.lang_hu),
+    Option("0030", R.string.lang_el), Option("0007", R.string.lang_ru),
+)
+
+/**
+ * The Chuango G5 GSM alarm panel and its versions.
  *
  * Commands are numbers ("1" arms, "0" disarms...), accepted from any phone. Settings are read
  * by sending their number ("11"): the panel replies with a message to edit and send back, worded
- * in the panel's language. Unsolicited messages are alarms (the zone's name), tamper, low battery
- * and power failure notices.
+ * in the panel's language (the commands aren't). Unsolicited messages are alarms (the zone's
+ * name), tamper, low battery and power failure notices.
  */
-object ChuangoG5 : Driver {
-    override val id = "chuango_g5"
-    override val type = DeviceType.ALARM
-    override val modelName = "Chuango G5 / Eminent EM8610 (GSM)"
+open class G5Panel(
+    final override val id: String,
+    final override val modelName: String,
+    private val perTagRfid: Boolean,
+    private val languages: List<Option>,
+) : Driver {
+    final override val type = DeviceType.ALARM
+    final override val family = "chuango_g5"
     override val pinLabel: Int? = null
     override val pinHelp: Int? = null
     override val setupNote = R.string.g5_setup_note
@@ -37,23 +62,13 @@ object ChuangoG5 : Driver {
         put("7", listOf("rfidSms"))
         put("8", listOf("speedDial"))
         for (z in 1..9) put("9$z", listOf("zone$z"))
-        put("10", (1..4).map { "rfid$it" })
+        if (perTagRfid) for (t in 1..4) put("10$t", listOf("rfid$t"))
+        else put("10", (1..4).map { "rfid$it" })
         put("11", listOf("entryDelay"))
         put("12", listOf("sirenVolume", "sirenTime"))
         put("13", listOf("password"))
         put("14", listOf("zoneDelay"))
     }
-
-    /** Panel languages: the code sent to set them (the country's calling code). */
-    private val LANGUAGES = listOf(
-        Option("0001", R.string.lang_en), Option("0039", R.string.lang_it),
-        Option("0049", R.string.lang_de), Option("0033", R.string.lang_fr),
-        Option("0034", R.string.lang_es), Option("0031", R.string.lang_nl),
-        Option("0351", R.string.lang_pt), Option("0045", R.string.lang_da),
-        Option("0046", R.string.lang_sv), Option("0047", R.string.lang_no),
-        Option("0048", R.string.lang_pl), Option("0036", R.string.lang_hu),
-        Option("0030", R.string.lang_el), Option("0007", R.string.lang_ru),
-    )
 
     override val groups = listOf(
         SettingGroup("tel", R.string.g5_tel, R.string.g5_tel_summary,
@@ -82,13 +97,14 @@ object ChuangoG5 : Driver {
             listOf(TextField("password", R.string.g5_password_code, maxLength = 6, minLength = 4, digits = true, secret = true)),
             confirm = true),
         SettingGroup("language", R.string.g5_language, R.string.g5_language_summary,
-            listOf(ChoiceField("language", R.string.g5_language, LANGUAGES))),
+            listOf(ChoiceField("language", R.string.g5_language, languages))),
     )
 
     /** The commands reading each group. */
     private val READS = mapOf(
         "tel" to listOf("5"), "sms" to listOf("6"), "zones" to (1..9).map { "9$it" },
-        "delays" to listOf("11", "14"), "siren" to listOf("12"), "rfid" to listOf("7", "10"),
+        "delays" to listOf("11", "14"), "siren" to listOf("12"),
+        "rfid" to listOf("7") + if (perTagRfid) (1..4).map { "10$it" } else listOf("10"),
         "speedDial" to listOf("8"), "password" to listOf("13"),
     )
 
@@ -129,6 +145,12 @@ object ChuangoG5 : Driver {
     override fun read(device: Device, group: SettingGroup): List<Outgoing> =
         READS[group.id].orEmpty().map { Outgoing(it, it) }
 
+    /** Zone names (and tag names, one per message) can be read one at a time. */
+    override fun readField(device: Device, group: SettingGroup, field: Field): Outgoing? {
+        val cmd = READS[group.id].orEmpty().firstOrNull { SLOTS[it] == listOf(field.key) } ?: return null
+        return if (READS.getValue(group.id).size > 2) Outgoing(cmd, cmd) else null
+    }
+
     override fun write(device: Device, group: SettingGroup, values: Map<String, String>): WritePlan {
         if (group.id == "language") {
             val code = values["language"] ?: return WritePlan()
@@ -159,6 +181,15 @@ object ChuangoG5 : Driver {
      */
     internal fun templateFor(device: Device, cmd: String): String? {
         device.templates[cmd]?.let { return it }
+        // A tag's message is another tag's with its number: "…tag RFID:\n1." → "…\n2."
+        if (cmd.length == 3 && cmd.startsWith("10")) {
+            for (other in '1'..'4') {
+                val t = device.templates["10$other"] ?: continue
+                val i = t.lastIndexOf("$other.")
+                if (i >= 0) return t.substring(0, i) + cmd[2] + "." 
+            }
+            return null
+        }
         if (cmd.length != 2 || cmd[0] != '9') return null
         val zone = cmd[1]
         for (other in '1'..'9') {
@@ -284,5 +315,5 @@ object ChuangoG5 : Driver {
     /** Words of alarm messages, which can contain zone names like "Casa". */
     private val ALERT = Regex("alarm|allarm|sos|tamper|manomis|battery|batteria|power|alimentaz", RegexOption.IGNORE_CASE)
 
-    private val CONFIRM = Regex("success|riuscit|successo|impostat|eseguit|erfolgreich|réussi|geslaagd|ok\\b", RegexOption.IGNORE_CASE)
+    private val CONFIRM = Regex("success|riuscit|successo|impostat|eseguit|ripristinat|restored|erfolgreich|réussi|geslaagd|hersteld|ok\\b", RegexOption.IGNORE_CASE)
 }

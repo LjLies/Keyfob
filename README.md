@@ -16,7 +16,7 @@ or for installing the APK directly.
 
 | Type | Model | Notes |
 |---|---|---|
-| Alarm system | **Chuango G5** (GSM), also sold as **Eminent EM8610** | Arm, disarm and home mode. Status. Call-back to listen in or record the alarm message. All settings: call and SMS numbers, zone and RFID tag names, delays, siren, disarm code, language, deletions and factory reset. |
+| Alarm system | **Chuango G5** (GSM) and **Eminent EM8610** (e-Alarm), its Eminent version | Arm, disarm and home mode. Status. Call-back to listen in or record the alarm message. All settings: call and SMS numbers, zone and RFID tag names, delays, siren, disarm code, language, deletions and factory reset. |
 | Thermostat | **Vemer Thermo GSM** (set to Italian or English) | On/off, heating/cooling, target temperature, room and external temperature, night setback. All SMS settings: phonebook, frost protection, temperature and contact alarms, who receives them, forwarding, password, clock. |
 
 See [docs/protocols.md](docs/protocols.md) for how each device's SMS work, and for how to add a
@@ -30,11 +30,16 @@ model.
 - **Replies are understood.** The state shown is the one the device last reported, with how long
   ago. While a command waits for its reply, the screen says so.
 - **Alerts.** Messages a device sends by itself, such as an alarm, a power cut or a temperature
-  alarm, show as a high-priority notification and at the top of its screen.
+  alarm, show as a high-priority notification and at the top of its screen until dismissed.
+- **Safe for the whole family.** Commands taking more than one SMS are always confirmed, and
+  every command can be. *Simple mode* leaves only the everyday controls: no device settings,
+  editing, or night setback switch. Heating/cooling is only in the device settings, with a
+  warning.
 - **Home screen.** Each device can be added to the home screen with its own icon (⋮ → Add to
-  home screen). It also shows in the app icon's long-press menu. There are home-screen widgets
-  for alarms (state, Arm, Home, Disarm) and thermostats (temperature, on/off, update). Widget
-  buttons ask for confirmation, and can be allowed to work without unlocking the app.
+  home screen, or long-press it in the list). It also shows in the app icon's long-press menu.
+  There are home-screen widgets for alarms (state, Arm, Home, Disarm) and thermostats
+  (temperature, on/off, update). Widget buttons ask for confirmation, and can be allowed to work
+  without unlocking the app.
 - **All of the device's settings**, as forms: read from the device, changed, and sent back. Each
   change is confirmed first, with what changes and how many SMS it takes.
 - **Device codes are built in.** The thermostat's password goes at the start of each command

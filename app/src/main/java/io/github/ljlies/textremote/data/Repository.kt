@@ -129,9 +129,15 @@ class Repository(
         else {
             val old = list[i]
             // A different model's state and templates mean nothing
-            val kept = if (old.model == device.model) device else device.copy(values = emptyMap(), updated = emptyMap(), templates = emptyMap(), pendingWrites = emptyMap())
+            val kept = if (Drivers.get(old.model)?.family == Drivers.get(device.model)?.family) device else device.copy(values = emptyMap(), updated = emptyMap(), templates = emptyMap(), pendingWrites = emptyMap())
             setDevices(list.toMutableList().also { it[i] = kept })
         }
+    }
+
+    /** The device's alerts so far were seen: its screen stops showing them. */
+    fun dismissAlerts(id: String) {
+        val latest = _log.value.filter { it.deviceId == id && it.event }.maxOfOrNull { it.time } ?: return
+        update(id) { it.copy(alertsSeen = latest) }
     }
 
     fun deleteDevice(id: String) = synchronized(lock) {
@@ -192,6 +198,11 @@ class Repository(
     fun readGroup(deviceId: String, group: SettingGroup) {
         val device = device(deviceId) ?: return
         send(device, Drivers.of(device).read(device, group))
+    }
+
+    fun readField(deviceId: String, group: SettingGroup, field: io.github.ljlies.textremote.driver.Field) {
+        val device = device(deviceId) ?: return
+        Drivers.of(device).readField(device, group, field)?.let { send(device, listOf(it)) }
     }
 
     /** Sends a group's new [values]; false if nothing changed. */

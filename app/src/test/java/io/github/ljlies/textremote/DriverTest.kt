@@ -5,6 +5,7 @@ package io.github.ljlies.textremote
 
 import io.github.ljlies.textremote.driver.AlarmCommands
 import io.github.ljlies.textremote.driver.ChuangoG5
+import io.github.ljlies.textremote.driver.EminentEM8610
 import io.github.ljlies.textremote.driver.Template
 import io.github.ljlies.textremote.driver.ThermostatCommands
 import io.github.ljlies.textremote.driver.VemerThermoGsm
@@ -275,5 +276,50 @@ class DriverTest {
         assertEquals("no", cut.values[ThermostatCommands.MAINS])
         assertEquals("yes", VemerThermoGsm.interpret(thermo, "END POWER ALARM=RESTORE (01/07/14 15:00)", null).values[ThermostatCommands.MAINS])
         assertEquals("3331234567", VemerThermoGsm.interpret(thermo, "TERMO NUMBER 3331234567", "sim").values[VemerThermoGsm.SIM])
+    }
+
+    @Test
+    fun em8610() {
+        val em = g5.copy(model = EminentEM8610.id)
+        // Each RFID tag's name is its own message ("101"…"104")
+        val rfid = EminentEM8610.groups.first { it.id == "rfid" }
+        assertEquals(listOf("7", "101", "102", "103", "104"), EminentEM8610.read(em, rfid).map { it.text })
+        val r = EminentEM8610.interpret(em, "Modifica avviso SMS tag RFID:\n1.", "101")
+        assertTrue(r.matched)
+        val learned = em.copy(templates = mapOf(r.template!!))
+        assertEquals(listOf("Modifica avviso SMS tag RFID:\n2.Jan"),
+            EminentEM8610.write(learned, rfid, mapOf("rfid2" to "Jan")).send.map { it.text })
+        // One zone at a time
+        val zones = EminentEM8610.groups.first { it.id == "zones" }
+        assertEquals("93", EminentEM8610.readField(em, zones, zones.fields[2])!!.text)
+        assertEquals("7", EminentEM8610.readField(em, rfid, rfid.fields[0])!!.text)
+        // Italian, from Eminent's manual
+        val zone = EminentEM8610.interpret(em, "Nome zona 1: Allarme zona 1", "91")
+        assertEquals("Allarme zona 1", zone.values["zone1"])
+        assertEquals("Nome zona 4:", EminentEM8610.templateFor(em.copy(templates = mapOf(zone.template!!)), "94"))
+        assertEquals(AlarmCommands.HOME_ARMED, EminentEM8610.interpret(em, "Sistema in modalità Home.", "2").values[AlarmCommands.STATE])
+        assertTrue(EminentEM8610.interpret(em, "Modifica nome zona riuscita.", "set91").matched)
+        assertTrue(EminentEM8610.interpret(em, "Sono state ripristinate le impostazioni predefinite del sistema.", "0000").matched)
+        val status = EminentEM8610.interpret(em, "Sistema disattivato.\nRitardo ingresso e uscita: 0 sec\nRitardo singola zona: 30 sec\nVolume sirena: 2\nDurata suono sirena: 5 min\nPassword disattivazione: 1234", "00")
+        assertEquals("0", status.values["entryDelay"])
+        assertEquals("30", status.values["zoneDelay"])
+        assertEquals("5", status.values["sirenTime"])
+        assertEquals("1234", status.values["password"])
+        assertTrue(EminentEM8610.interpret(em, "Batteria scarica", null).event)
+        // Only English, Italian and Dutch
+        val language = EminentEM8610.groups.first { it.id == "language" }.fields.single() as io.github.ljlies.textremote.driver.ChoiceField
+        assertEquals(setOf("0001", "0039", "0031"), language.options.map { it.value }.toSet())
+    }
+
+    @Test
+    fun vemerTentativeReads() {
+        val night = VemerThermoGsm.groups.first { it.id == "night" }
+        assertEquals(listOf("1234 NOTTE"), VemerThermoGsm.read(thermo, night).map { it.text })
+        val r = VemerThermoGsm.interpret(thermo, "NOTTE=OFF (-3C INI 22:10 END 6:30)", "readNight")
+        assertTrue(r.matched)
+        assertTrue("night" in r.refreshed)
+        val mode = VemerThermoGsm.groups.first { it.id == "mode" }
+        assertEquals(listOf("1234 TERMO RISCALDAMENTO"),
+            VemerThermoGsm.write(thermo.copy(values = mapOf("mode" to "cool")), mode, mapOf("mode" to "heat")).send.map { it.text })
     }
 }

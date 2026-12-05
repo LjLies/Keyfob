@@ -37,6 +37,8 @@ data class Device(
     val templates: Map<String, String> = emptyMap(),
     /** Changes waiting for the device's template, by the command that asks for it. */
     val pendingWrites: Map<String, Map<String, String>> = emptyMap(),
+    /** Alerts up to this time were dismissed from the device's screen. */
+    val alertsSeen: Long = 0,
 ) {
     companion object {
         /** Key in [updated] for the device's status (armed, temperature...). */

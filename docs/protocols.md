@@ -25,6 +25,11 @@ and a case in `AppRoot`.
 
 ## Chuango G5 / Eminent EM8610
 
+Two models in the app, one driver (`G5Panel.kt`): Eminent's manual for the EM8610 differs from
+Chuango's for the G5 in two ways. RFID tag names are read and set one tag per message (`101`…
+`104`, each replying `Modifica avviso SMS tag RFID:` then `1.`), and only English, Dutch and
+Italian are offered.
+
 Commands are accepted from any number. Settings can only be changed from the numbers stored as
 alarm call numbers (manual, p. 20).
 
@@ -55,14 +60,19 @@ message for the next change. A zone's message is made from another zone's when n
 Messages the panel sends by itself are alerts: the zone's name for an alarm, tamper, low battery,
 power failure.
 
-In Italian (seen on a real panel): `Sistema attivato.`, `Sistema disattivato.`, and the status
+The commands are the same in every language; the replies, and so the messages sent back to
+change a setting, are in the panel's language. Eminent's Italian manual has the zone name sent
+back in Italian (`Nome zona 1: Porta cucina`), which is what the app does: it edits the panel's
+own message.
+
+In Italian (seen on a real panel, and in Eminent's manual): `Sistema attivato.`, `Sistema disattivato.`, and the status
 as two messages, the state then `Ritardo entrata e uscita: 0sec`, `Ritardo singola zona: 8sec`,
 `Volume sirena: 2`, `Durata suono sirena: 9min`, `Disattiva password: …`. The driver accepts the
 status in one message or two.
 
-**Assumed**: the Italian reply to `2` (home mode) contains "casa" or "parzial" (see
-`ChuangoG5.armState()`). If it doesn't, the state shows as "not known" after it: send `2` and
-add the reply's wording there.
+`Sistema in modalità Home.`; settings confirmations end in `riuscita.`; the factory reset is
+confirmed with `Sono state ripristinate le impostazioni predefinite del sistema.`; sensor notices
+are the sensor's name with `Batteria scarica` or `Allarme sabotaggio`.
 
 ## Vemer Thermo GSM
 
@@ -106,7 +116,10 @@ contact's text, and messages it doesn't understand that it forwards from the pho
 - The replies to `IMPOSTA ALLARME …` / `SET ALARM …` with no values (which report the current
   configuration) have the probe, threshold, hysteresis and delay in the order of the command. The
   manuals don't show them.
-- Night setback and frost protection can't be read. The app shows what was last sent, or what a
-  reply mentioned.
+- Night setback, frost protection and forwarding are read by sending their command alone
+  (`NOTTE`, `T0`, `INOLTRA` / `NIGHT`, `T0`, `FORWARD`), as every documented command without its
+  values replies with its current setting. The manuals don't say these do: if the thermostat
+  doesn't understand one, it forwards it to the first phonebook number, which then shows as an
+  alert.
 - The reply to `PASSWORD`: once the thermostat replies to it, the new password is stored in the
   app.

@@ -144,6 +144,8 @@ class ScreenshotTest {
         DeviceSettingsScreen(repo.device("t")!!, repo.log.value, nav(), repo)
     }
 
+    @Test fun homeDark() = shoot("home-dark", dark = true) { HomeScreen(repo.devices.value, repo.log.value, nav(), perms, repo) }
+
     @Test fun lock() = shoot("lock") { LockScreen("TextRemote is locked", { false }, onBiometric = {}, submitLabel = "Unlock") }
 
     @Test fun appSettings() = shoot("app-settings") {

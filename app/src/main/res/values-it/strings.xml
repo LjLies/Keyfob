@@ -74,7 +74,7 @@
     <string name="add_to_home">Aggiungi alla schermata Home</string>
     <string name="shortcut_gone">Questo dispositivo è stato eliminato</string>
     <string name="device_settings">Impostazioni del dispositivo</string>
-    <string name="device_settings_intro">Queste impostazioni sono memorizzate in %s e si cambiano via SMS. Ogni “Leggi” e “Invia” costa uno o più SMS.</string>
+    <string name="device_settings_intro">Queste impostazioni cambiano il funzionamento di %s, via SMS. Nel dubbio, lasciale come sono.</string>
     <string name="messages">Messaggi</string>
     <string name="messages_of">Messaggi · %s</string>
 
@@ -90,8 +90,8 @@
     <string name="alarm_calls">Chiamate dall\'antifurto</string>
     <string name="alarm_talk">Ascolta e parla</string>
     <string name="alarm_talk_desc">L\'antifurto chiama questo telefono: senti l\'ambiente e puoi parlare</string>
-    <string name="alarm_memo">Registra il messaggio d\'allarme</string>
-    <string name="alarm_memo_desc">L\'antifurto chiama questo telefono: rispondi e parla per al massimo 10 secondi</string>
+    <string name="alarm_memo">Lascia un messaggio vocale</string>
+    <string name="alarm_memo_desc">L\'antifurto chiama questo telefono: dopo il segnale acustico lascia un messaggio di massimo 10 secondi, che si ascolta col cerchio sulla centrale</string>
     <string name="alarm_call_confirm">L\'antifurto chiamerà questo telefono tra poco.</string>
 
     <!-- Chuango G5 -->
@@ -330,4 +330,25 @@
     <string name="widget_choose">Scegli il dispositivo</string>
     <string name="widget_none_alarm">Aggiungi prima un antifurto in TextRemote.</string>
     <string name="widget_none_thermostat">Aggiungi prima un termostato in TextRemote.</string>
+
+    <!-- Dalla 0.1.0-beta1 -->
+    <string name="dismiss">Chiudi</string>
+    <plurals name="alerts_earlier">
+        <item quantity="one">%d altro prima</item>
+        <item quantity="many">altri %d prima</item>
+        <item quantity="other">altri %d prima</item>
+    </plurals>
+    <string name="discard_title">Annullare le modifiche?</string>
+    <string name="discard">Annulla modifiche</string>
+    <string name="thermo_night_turn_on">Attiva la riduzione notturna</string>
+    <string name="thermo_night_turn_off">Disattiva la riduzione notturna</string>
+    <string name="thermo_night_warning">La riduzione notturna abbassa la temperatura ogni notte agli orari impostati, finché non viene disattivata.</string>
+    <string name="vemer_mode_summary">Riscaldamento o condizionamento, come l\'impianto comandato dal termostato</string>
+    <string name="vemer_mode_warning">Scegli la modalità dell\'impianto comandato dal termostato: un impianto di riscaldamento non funziona come dovrebbe con il termostato in condizionamento.</string>
+    <string name="tentative_read">Il manuale del termostato non dice che risponda a questo. Se non arriva una risposta, non si può leggere: è mostrato l\'ultimo valore inviato.</string>
+    <string name="settings_use">Utilizzo</string>
+    <string name="settings_simple">Modalità semplice</string>
+    <string name="settings_simple_desc">Solo i comandi di tutti i giorni: niente impostazioni dei dispositivi, modifiche o interruttore della riduzione notturna. Per i telefoni da cui non vanno cambiate per errore.</string>
+    <string name="settings_confirm_all">Conferma ogni comando</string>
+    <string name="settings_confirm_all_desc">Prima di inviare qualsiasi cosa, dice cosa fa e quanti SMS costa. I comandi che richiedono più di un SMS vengono sempre confermati.</string>
 </resources>

@@ -61,14 +61,27 @@ fun AlarmScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Repository)
     val state = device.values[AlarmCommands.STATE]
     val look = lookOf(device)
     val s = LocalStatusColors.current
-    var callBack by remember { mutableStateOf<String?>(null) }
+    val gate = LocalGate.current
+    val callWarning = stringResource(R.string.alarm_call_confirm)
+    // Every command through the gate: confirmed if asked to, or if it takes more than one SMS
+    @Composable
+    fun send(key: String, label: Int, warning: String? = null): () -> Unit {
+        val what = stringResource(label)
+        return { gate.run(device.name, what, warning = warning) { repo.command(device.id, key) } }
+    }
+    val arm = send(AlarmCommands.ARM, R.string.alarm_arm)
+    val home = send(AlarmCommands.HOME, R.string.alarm_home)
+    val disarm = send(AlarmCommands.DISARM, R.string.alarm_disarm)
+    val status = send(AlarmCommands.STATUS, R.string.alarm_status)
+    val talk = send(AlarmCommands.TALK, R.string.alarm_talk, callWarning)
+    val memo = send(AlarmCommands.MEMO, R.string.alarm_memo, callWarning)
 
     Scaffold(topBar = { Bar(device.name, onBack = nav::pop) { DeviceMenu(device, nav) } }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            RecentAlert(log, device.id, now)
+            RecentAlert(device, log, now, repo)
 
             // The state, as last reported
             SectionCard {
@@ -87,7 +100,7 @@ fun AlarmScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Repository)
                     }
                 }
                 if (driver.supports(AlarmCommands.STATUS)) OutlinedButton(
-                    onClick = { repo.command(device.id, AlarmCommands.STATUS) },
+                    onClick = status,
                     modifier = Modifier.align(Alignment.End),
                 ) {
                     Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
@@ -98,17 +111,14 @@ fun AlarmScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Repository)
 
             SendState(log, device.id, now)
 
-            // The three commands, the current state's highlighted
+            // The three commands: the last reported state's filled, the others outlined
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BigButton(Icons.Default.Lock, R.string.alarm_arm, s.armed, s.onArmed, state == AlarmCommands.ARMED, Modifier.weight(1f)) {
-                    repo.command(device.id, AlarmCommands.ARM)
-                }
-                if (driver.supports(AlarmCommands.HOME)) BigButton(Icons.Default.Home, R.string.alarm_home, s.home, s.onHome, state == AlarmCommands.HOME_ARMED, Modifier.weight(1f)) {
-                    repo.command(device.id, AlarmCommands.HOME)
-                }
-                BigButton(Icons.Default.LockOpen, R.string.alarm_disarm, s.disarmed, s.onDisarmed, state == AlarmCommands.DISARMED, Modifier.weight(1f)) {
-                    repo.command(device.id, AlarmCommands.DISARM)
-                }
+                BigButton(Icons.Default.Lock, R.string.alarm_arm, s.armedStrong, s.onArmedStrong,
+                    state == AlarmCommands.ARMED, Modifier.weight(1f), arm)
+                if (driver.supports(AlarmCommands.HOME)) BigButton(Icons.Default.Home, R.string.alarm_home, s.homeStrong,
+                    s.onHomeStrong, state == AlarmCommands.HOME_ARMED, Modifier.weight(1f), home)
+                BigButton(Icons.Default.LockOpen, R.string.alarm_disarm, s.disarmedStrong, s.onDisarmedStrong,
+                    state == AlarmCommands.DISARMED, Modifier.weight(1f), disarm)
             }
             Text(stringResource(R.string.alarm_home_hint), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -120,14 +130,14 @@ fun AlarmScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Repository)
                         supportingContent = { Text(stringResource(R.string.alarm_talk_desc)) },
                         leadingContent = { Icon(Icons.Default.Call, null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickableRow { callBack = AlarmCommands.TALK },
+                        modifier = Modifier.clickableRow(talk),
                     )
                     if (driver.supports(AlarmCommands.MEMO)) ListItem(
                         headlineContent = { Text(stringResource(R.string.alarm_memo)) },
                         supportingContent = { Text(stringResource(R.string.alarm_memo_desc)) },
                         leadingContent = { Icon(Icons.Default.Mic, null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickableRow { callBack = AlarmCommands.MEMO },
+                        modifier = Modifier.clickableRow(memo),
                     )
                 }
             }
@@ -136,28 +146,24 @@ fun AlarmScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Repository)
         }
     }
 
-    callBack?.let { cmd ->
-        Confirm(
-            title = stringResource(if (cmd == AlarmCommands.TALK) R.string.alarm_talk else R.string.alarm_memo),
-            text = stringResource(R.string.alarm_call_confirm),
-            confirm = stringResource(R.string.send),
-            onConfirm = { repo.command(device.id, cmd) },
-            onDismiss = { callBack = null },
-        )
-    }
 }
 
+/**
+ * One of the state buttons: filled with [strong] when [current] (the last reported state),
+ * otherwise outlined in it on the background.
+ */
 @Composable
 fun BigButton(
-    icon: ImageVector, label: Int, container: Color, content: Color, current: Boolean,
+    icon: ImageVector, label: Int, strong: Color, onStrong: Color, current: Boolean,
     modifier: Modifier = Modifier, onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
         modifier = modifier.height(104.dp),
         shape = MaterialTheme.shapes.large,
-        colors = if (current) ButtonDefaults.buttonColors(containerColor = content, contentColor = container)
-        else ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+        colors = if (current) ButtonDefaults.buttonColors(containerColor = strong, contentColor = onStrong)
+        else ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = strong),
+        border = if (current) null else androidx.compose.foundation.BorderStroke(2.dp, strong),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(8.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -171,7 +177,6 @@ fun BigButton(
 /** The device screens' overflow menu. */
 @Composable
 fun DeviceMenu(device: Device, nav: Nav) {
-    val context = rememberContext()
     var open by remember { mutableStateOf(false) }
     androidx.compose.material3.IconButton(onClick = { nav.push(Nav.messages(device.id)) }) {
         Icon(Icons.Default.Sms, stringResource(R.string.messages))
@@ -179,18 +184,30 @@ fun DeviceMenu(device: Device, nav: Nav) {
     androidx.compose.material3.IconButton(onClick = { open = true }) {
         Icon(Icons.Default.MoreVert, stringResource(R.string.more))
     }
-    androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        androidx.compose.material3.DropdownMenuItem(
-            text = { Text(stringResource(R.string.device_settings)) },
-            onClick = { open = false; nav.push(Nav.settings(device.id)) },
+    DeviceActions(device, nav, open, messages = false) { open = false }
+}
+
+/**
+ * What can be done with a device besides its controls: in its screen's menu, and long-pressing
+ * it in the list. In simple mode, only what doesn't change it.
+ */
+@Composable
+fun DeviceActions(device: Device, nav: Nav, open: Boolean, messages: Boolean, onDismiss: () -> Unit) {
+    val context = rememberContext()
+    val simple = LocalSimpleMode.current
+    androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
+        @Composable
+        fun item(label: Int, action: () -> Unit) = androidx.compose.material3.DropdownMenuItem(
+            text = { Text(stringResource(label)) },
+            onClick = { onDismiss(); action() },
         )
-        androidx.compose.material3.DropdownMenuItem(
-            text = { Text(stringResource(R.string.edit_device)) },
-            onClick = { open = false; nav.push(Nav.edit(device.id)) },
-        )
-        if (io.github.ljlies.textremote.Shortcuts.canPin(context)) androidx.compose.material3.DropdownMenuItem(
-            text = { Text(stringResource(R.string.add_to_home)) },
-            onClick = { open = false; io.github.ljlies.textremote.Shortcuts.pin(context, device) },
-        )
+        if (messages) item(R.string.messages) { nav.push(Nav.messages(device.id)) }
+        if (io.github.ljlies.textremote.Shortcuts.canPin(context)) item(R.string.add_to_home) {
+            io.github.ljlies.textremote.Shortcuts.pin(context, device)
+        }
+        if (!simple) {
+            item(R.string.device_settings) { nav.push(Nav.settings(device.id)) }
+            item(R.string.edit_device) { nav.push(Nav.edit(device.id)) }
+        }
     }
 }

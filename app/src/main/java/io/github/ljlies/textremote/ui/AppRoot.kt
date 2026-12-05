@@ -70,7 +70,7 @@ fun AppRoot(
         if (repo.device(open.deviceId) != null) {
             nav.reset(Nav.device(open.deviceId))
             if (open.command != null) {
-                if (settings.confirmCommands) widgetCommand = open
+                if (settings.confirmCommands || settings.confirmAll) widgetCommand = open
                 else repo.command(open.deviceId, open.command)
             }
         }
@@ -79,6 +79,32 @@ fun AppRoot(
 
     BackHandler(enabled = nav.stack.size > 1) { nav.pop() }
 
+    val gate = remember { Gate { settings.confirmAll } }
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalGate provides gate,
+        LocalSimpleMode provides settings.simpleModeState.value,
+    ) { Screen(nav, devices, log, permissions, repo, settings) }
+    GateDialog(gate)
+
+    widgetCommand?.let { request ->
+        val device = devices.firstOrNull { it.id == request.deviceId }
+        val command = request.command
+        if (device == null || command == null) widgetCommand = null
+        else Confirm(
+            title = device.name,
+            text = stringResource(R.string.confirm_send, stringResource(commandLabel(command))),
+            confirm = stringResource(R.string.send),
+            onConfirm = { repo.command(device.id, command) },
+            onDismiss = { widgetCommand = null },
+        )
+    }
+}
+
+@Composable
+private fun Screen(
+    nav: Nav, devices: List<io.github.ljlies.textremote.model.Device>, log: List<io.github.ljlies.textremote.model.LogEntry>,
+    permissions: PermissionState, repo: Repository, settings: AppSettings,
+) {
     val route = nav.top
     val arg = route.substringAfter('/', "")
     when {
@@ -97,20 +123,8 @@ fun AppRoot(
         route.startsWith("messages/") -> devices.firstOrNull { it.id == arg }?.let { MessagesScreen(it, log, nav, repo) }
         route == Nav.APP_SETTINGS -> AppSettingsScreen(settings, repo, nav)
     }
-
-    widgetCommand?.let { request ->
-        val device = devices.firstOrNull { it.id == request.deviceId }
-        val command = request.command
-        if (device == null || command == null) widgetCommand = null
-        else Confirm(
-            title = device.name,
-            text = stringResource(R.string.confirm_send, stringResource(commandLabel(command))),
-            confirm = stringResource(R.string.send),
-            onConfirm = { repo.command(device.id, command) },
-            onDismiss = { widgetCommand = null },
-        )
-    }
 }
+
 
 /** The name of a control-screen action, for confirmations. */
 fun commandLabel(command: String) = when (command) {

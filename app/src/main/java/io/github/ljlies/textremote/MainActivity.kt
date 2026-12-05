@@ -31,7 +31,7 @@ class MainActivity : AppCompatActivity() {
     private val settings by lazy { App.settings(this) }
     private val repo by lazy { App.repo(this) }
 
-    private val locked = mutableStateOf(false)
+    private val locked = mutableStateOf(lockedNow)
     private val open = mutableStateOf<OpenRequest?>(null)
     private val permissions = mutableStateOf(PermissionState(true, true) {})
 
@@ -71,7 +71,7 @@ class MainActivity : AppCompatActivity() {
             open.value = null
             finish()
         }
-        if (!settings.confirmCommands) { androidx.compose.runtime.LaunchedEffect(request) { send() }; return }
+        if (!settings.confirmCommands && !settings.confirmAll) { androidx.compose.runtime.LaunchedEffect(request) { send() }; return }
         Confirm(
             title = device.name,
             text = stringResource(R.string.confirm_send, stringResource(commandLabel(command))),
@@ -95,9 +95,20 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        val away = SystemClock.elapsedRealtime() - backgroundSince
-        if (settings.lockEnabled && (backgroundSince == 0L || away >= settings.lockAfter * 1000L)) locked.value = true
-        if (!settings.lockEnabled) locked.value = false
+        // Back from a theme or language change: the same visit, nothing to unlock again
+        if (recreating) {
+            recreating = false
+        } else {
+            val away = SystemClock.elapsedRealtime() - backgroundSince
+            if (settings.lockEnabled && (backgroundSince == 0L || away >= settings.lockAfter * 1000L)) lock(true)
+        }
+        if (!settings.lockEnabled) lock(false)
+        locked.value = lockedNow
+    }
+
+    private fun lock(value: Boolean) {
+        lockedNow = value
+        locked.value = value
     }
 
     override fun onResume() {
@@ -107,7 +118,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations && !locked.value) backgroundSince = SystemClock.elapsedRealtime()
+        recreating = isChangingConfigurations
+        if (!recreating && !lockedNow) backgroundSince = SystemClock.elapsedRealtime()
     }
 
     private fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
@@ -126,7 +138,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun unlocked() {
         settings.failures = 0
-        locked.value = false
+        lock(false)
         backgroundSince = SystemClock.elapsedRealtime()
     }
 
@@ -155,8 +167,12 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    // The lock outlives the activity, which is recreated by theme and language changes
     private companion object {
         /** When the app last went to the background (0: not since it started). */
         var backgroundSince = 0L
+        var lockedNow = false
+        /** Whether the activity stopped to be recreated (a configuration change). */
+        var recreating = false
     }
 }

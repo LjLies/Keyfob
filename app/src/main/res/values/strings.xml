@@ -76,7 +76,7 @@
     <string name="add_to_home">Add to home screen</string>
     <string name="shortcut_gone">This device was removed</string>
     <string name="device_settings">Device settings</string>
-    <string name="device_settings_intro">These settings are stored in %s and changed by SMS. Each “Read” and “Send” costs one SMS or more.</string>
+    <string name="device_settings_intro">These settings change how %s itself works, by SMS. If you aren\'t sure what one does, leave it as it is.</string>
     <string name="messages">Messages</string>
     <string name="messages_of">Messages · %s</string>
 
@@ -92,8 +92,8 @@
     <string name="alarm_calls">Calls from the alarm</string>
     <string name="alarm_talk">Listen in and talk</string>
     <string name="alarm_talk_desc">The alarm calls this phone: you hear the room and can speak through it</string>
-    <string name="alarm_memo">Record the alarm message</string>
-    <string name="alarm_memo_desc">The alarm calls this phone: answer and speak for up to 10 seconds</string>
+    <string name="alarm_memo">Leave a voice message</string>
+    <string name="alarm_memo_desc">The alarm calls this phone: after the beep, leave a message of up to 10 seconds, played back with the circle on the panel</string>
     <string name="alarm_call_confirm">The alarm will call this phone in a moment.</string>
 
     <!-- Chuango G5 -->
@@ -328,4 +328,24 @@
     <string name="widget_choose">Choose the device</string>
     <string name="widget_none_alarm">Add an alarm system in TextRemote first.</string>
     <string name="widget_none_thermostat">Add a thermostat in TextRemote first.</string>
+
+    <!-- Since 0.1.0-beta1 -->
+    <string name="dismiss">Dismiss</string>
+    <plurals name="alerts_earlier">
+        <item quantity="one">%d more before</item>
+        <item quantity="other">%d more before</item>
+    </plurals>
+    <string name="discard_title">Discard your changes?</string>
+    <string name="discard">Discard</string>
+    <string name="thermo_night_turn_on">Turn night setback on</string>
+    <string name="thermo_night_turn_off">Turn night setback off</string>
+    <string name="thermo_night_warning">Night setback lowers the temperature every night at the set times, until it\'s turned off again.</string>
+    <string name="vemer_mode_summary">Heating or air conditioning, as the system the thermostat controls</string>
+    <string name="vemer_mode_warning">Choose the mode of the system the thermostat controls: a heating system doesn\'t work as it should with the thermostat set to cooling.</string>
+    <string name="tentative_read">The thermostat\'s manual doesn\'t say it answers this. If no reply comes, it can\'t be read: what\'s shown is what was last sent.</string>
+    <string name="settings_use">Use</string>
+    <string name="settings_simple">Simple mode</string>
+    <string name="settings_simple_desc">Only the everyday controls: no device settings, editing or night setback switch. For phones where those shouldn\'t be changed by mistake.</string>
+    <string name="settings_confirm_all">Confirm every command</string>
+    <string name="settings_confirm_all_desc">Before anything is sent, say what it does and how many SMS it takes. Commands taking more than one SMS are always confirmed.</string>
 </resources>

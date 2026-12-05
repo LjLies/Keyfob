@@ -98,15 +98,20 @@ object VemerThermoGsm : Driver {
     )
 
     override val groups = listOf(
+        SettingGroup("mode", R.string.thermo_mode, R.string.vemer_mode_summary, warning = R.string.vemer_mode_warning, fields = listOf(
+            ChoiceField(MODE, R.string.thermo_mode, listOf(
+                Option("heat", R.string.thermo_heating), Option("cool", R.string.thermo_cooling),
+            )),
+        )),
         SettingGroup("phonebook", R.string.vemer_phonebook, R.string.vemer_phonebook_summary,
             (1..5).map { PhoneField("ph$it", R.string.number_n) }),
-        SettingGroup("night", R.string.vemer_night, R.string.vemer_night_summary, listOf(
+        SettingGroup("night", R.string.vemer_night, R.string.vemer_night_summary, tentativeRead = true, fields = listOf(
             SwitchField(NIGHT, R.string.vemer_night_on),
             NumberField(NIGHT_DELTA, R.string.vemer_night_delta, 1.0, 5.0, 0.5, 1, CELSIUS),
             TimeField(NIGHT_START, R.string.vemer_night_start),
             TimeField(NIGHT_END, R.string.vemer_night_end),
         )),
-        SettingGroup("frost", R.string.vemer_frost, R.string.vemer_frost_summary, listOf(
+        SettingGroup("frost", R.string.vemer_frost, R.string.vemer_frost_summary, tentativeRead = true, fields = listOf(
             SwitchField(FROST, R.string.vemer_frost_on),
             NumberField(FROST_TEMP, R.string.vemer_frost_temp, 1.0, 10.0, 0.5, 1, CELSIUS),
         )),
@@ -133,7 +138,7 @@ object VemerThermoGsm : Driver {
             SlotsField("rcptExt", R.string.vemer_rcpt_ext, 5),
             SlotsField("rcptPower", R.string.vemer_rcpt_power, 5),
         )),
-        SettingGroup("forward", R.string.vemer_forward, R.string.vemer_forward_summary, listOf(
+        SettingGroup("forward", R.string.vemer_forward, R.string.vemer_forward_summary, tentativeRead = true, fields = listOf(
             ChoiceField("forward", R.string.vemer_forward_to,
                 listOf(Option("none", R.string.vemer_forward_none)) +
                     (1..5).map { Option("$it", R.string.vemer_forward_n, it) }),
@@ -172,6 +177,9 @@ object VemerThermoGsm : Driver {
                 CommandLabel(title("night"), write)
             command == "clock" -> CommandLabel(R.string.vemer_clock)
             command == "readPhonebook" -> CommandLabel(title("phonebook"), read)
+            command == "readNight" -> CommandLabel(title("night"), read)
+            command == "readFrost" -> CommandLabel(title("frost"), read)
+            command == "readForward" -> CommandLabel(title("forward"), read)
             command == "phonebook" -> CommandLabel(title("phonebook"), write)
             command == "readMin" || command == "readMax" -> CommandLabel(title("tempAlarms"), read)
             command == "setMin" || command == "setMax" -> CommandLabel(title("tempAlarms"), write)
@@ -223,7 +231,11 @@ object VemerThermoGsm : Driver {
                 out(device, "${w.sendAlarm} ${it.word(w)}", "read" + it.key.replaceFirstChar { c -> c.uppercase() })
             }
             // Reported by the info message
-            "sim" -> listOf(out(device, "TERMO INFO", ThermostatCommands.INFO))
+            "sim", "mode" -> listOf(out(device, "TERMO INFO", ThermostatCommands.INFO))
+            // Not in the manuals, but like the documented commands without their values
+            "night" -> listOf(out(device, w.night, "readNight"))
+            "frost" -> listOf(out(device, "T0", "readFrost"))
+            "forward" -> listOf(out(device, w.forward, "readForward"))
             // No command reads these: they're known from what was sent, and from replies that
             // mention them
             else -> emptyList()
@@ -237,6 +249,10 @@ object VemerThermoGsm : Driver {
         fun phone(number: String) = number.filter { it.isDigit() || it == '+' }.ifEmpty { w.empty }
         val send = mutableListOf<Outgoing>()
         when (group.id) {
+            "mode" -> if (changed(MODE) && v(MODE).isNotEmpty()) {
+                send += out(device, "TERMO ${if (v(MODE) == "cool") w.cool else w.heat}",
+                    if (v(MODE) == "cool") ThermostatCommands.COOL else ThermostatCommands.HEAT)
+            }
             "phonebook" -> {
                 val parts = (1..5).filter { changed("ph$it") }.joinToString(" ") { "$it ${phone(v("ph$it"))}" }
                 if (parts.isNotEmpty()) send += out(device, "${w.phonebook} $parts", "phonebook")
@@ -326,6 +342,7 @@ object VemerThermoGsm : Driver {
     private val RE_DATE = Regex("""\b(\d{2})[./](\d{2})[./](\d{2,4})\b""")
     private val RE_TIME = Regex("""\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b""")
     private val RE_CLOCK = Regex("""\b(?:OROLOGIO|CLOCK)\s*=\s*(.+)""")
+    private val RE_FORWARD = Regex("""\b(?:INOLTRA|FORWARD)\s*=\s*([1-5]|NESSUNO|NONE)\b""")
     private val RE_BOOK = Regex("""\b([1-5])\s*=\s*(\+?\d+|VUOTO|EMPTY)""")
     private const val RCPT_VALUE = """((?:\d\s*,?\s*)+|VUOTO|NESSUNO|EMPTY|NONE)\s*$"""
     // "ALLARME ESTERNO=1, 3" in Italian, "EXTERNAL ALARM=1, 3" in English
@@ -375,6 +392,13 @@ object VemerThermoGsm : Driver {
             }
         }
         RE_CLOCK.find(t)?.let { values[CLOCK] = it.groupValues[1].trim() }
+        RE_FORWARD.find(t)?.let {
+            values["forward"] = it.groupValues[1].let { f -> if (f in EMPTY_WORDS) "none" else f }
+            refreshed += "forward"
+        }
+        if (RE_NIGHT.containsMatchIn(t)) refreshed += "night"
+        if (RE_FROST.containsMatchIn(t)) refreshed += "frost"
+        if (RE_MODE.containsMatchIn(t) || RE_SEASON.containsMatchIn(t)) refreshed += "mode"
 
         val isInfo = RE_INT.containsMatchIn(t) && (RE_GSM.containsMatchIn(t) || RE_RELAY.containsMatchIn(t))
         if (isInfo) {

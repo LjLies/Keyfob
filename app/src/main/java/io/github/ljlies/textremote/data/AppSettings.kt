@@ -36,6 +36,25 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("confirm_commands", true)
         set(value) = prefs.edit().putBoolean("confirm_commands", value).apply()
 
+    /** Whether every command is confirmed first (not only those taking several SMS). */
+    var confirmAll: Boolean
+        get() = prefs.getBoolean("confirm_all", false)
+        set(value) = prefs.edit().putBoolean("confirm_all", value).apply()
+
+    /**
+     * Simple mode: only the everyday controls, without device settings, editing, and the
+     * thermostat's night setback switch.
+     */
+    var simpleMode: Boolean
+        get() = simpleModeState.value
+        set(value) {
+            prefs.edit().putBoolean("simple_mode", value).apply()
+            simpleModeState.value = value
+        }
+
+    /** [simpleMode], for the screens to follow. */
+    val simpleModeState = androidx.compose.runtime.mutableStateOf(prefs.getBoolean("simple_mode", false))
+
     /** Whether the app opens straight into the device when there's only one. */
     var openSingleDevice: Boolean
         get() = prefs.getBoolean("open_single", true)

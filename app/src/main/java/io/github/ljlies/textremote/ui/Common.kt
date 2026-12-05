@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Schedule
@@ -187,24 +188,86 @@ fun Confirm(
     )
 }
 
-/** A message the device sent on its own (an alarm...) in the last day, on top of its screen. */
+/**
+ * Messages the device sent on its own (alarms...), on top of its screen until dismissed with a
+ * swipe or the close button: the latest, and how many before it.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun RecentAlert(log: List<LogEntry>, deviceId: String, now: Long) {
-    val last = log.filter { it.deviceId == deviceId && it.incoming && it.event && now - it.time < DateUtils.DAY_IN_MILLIS }
-        .maxByOrNull { it.time } ?: return
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer),
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.NotificationsActive, null)
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(last.text, style = MaterialTheme.typography.titleMedium)
-                Text(relativeTime(last.time, now), style = MaterialTheme.typography.bodySmall)
+fun RecentAlert(device: io.github.ljlies.textremote.model.Device, log: List<LogEntry>, now: Long, repo: Repository) {
+    val unseen = log.filter { it.deviceId == device.id && it.incoming && it.event && it.time > device.alertsSeen }
+    val last = unseen.maxByOrNull { it.time } ?: return
+    val swipe = androidx.compose.material3.rememberSwipeToDismissBoxState()
+    androidx.compose.runtime.LaunchedEffect(swipe.currentValue) {
+        if (swipe.currentValue != androidx.compose.material3.SwipeToDismissBoxValue.Settled) repo.dismissAlerts(device.id)
+    }
+    androidx.compose.material3.SwipeToDismissBox(state = swipe, backgroundContent = {}) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.NotificationsActive, null)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                    Text(last.text, style = MaterialTheme.typography.titleMedium)
+                    val earlier = unseen.size - 1
+                    Text(
+                        relativeTime(last.time, now) + if (earlier > 0)
+                            " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.alerts_earlier, earlier, earlier) else "",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                androidx.compose.material3.IconButton(onClick = { repo.dismissAlerts(device.id) }) {
+                    Icon(androidx.compose.material.icons.Icons.Default.Close, stringResource(R.string.dismiss))
+                }
             }
         }
     }
+}
+
+/**
+ * Where commands are sent from the screens: straight away, or after a confirmation saying what
+ * they do and how many SMS they take. Commands are confirmed when every command should be
+ * ([confirmAll]), when they take more than one SMS, or when [Gate.run] is told so (calls back,
+ * advanced changes).
+ */
+class Gate(private val confirmAll: () -> Boolean) {
+    class Request(val title: String, val what: String, val sms: Int, val warning: String?, val action: () -> Unit)
+
+    var pending by androidx.compose.runtime.mutableStateOf<Request?>(null)
+        private set
+
+    fun run(title: String, what: String, sms: Int = 1, warning: String? = null, always: Boolean = false, action: () -> Unit) {
+        if (sms <= 0) return
+        if (always || warning != null || sms > 1 || confirmAll()) pending = Request(title, what, sms, warning, action)
+        else action()
+    }
+
+    fun dismiss() { pending = null }
+}
+
+/** Whether only the everyday controls are shown (the app's simple mode). */
+val LocalSimpleMode = androidx.compose.runtime.compositionLocalOf { false }
+
+val LocalGate = androidx.compose.runtime.staticCompositionLocalOf { Gate { false } }
+
+/** The gate's confirmation, when one is waiting. */
+@Composable
+fun GateDialog(gate: Gate) {
+    val r = gate.pending ?: return
+    val text = listOfNotNull(
+        r.what,
+        r.warning,
+        androidx.compose.ui.res.pluralStringResource(R.plurals.confirm_sms, r.sms, r.sms),
+    ).joinToString("\n\n")
+    Confirm(
+        title = r.title,
+        text = text,
+        confirm = stringResource(R.string.send),
+        onConfirm = r.action,
+        onDismiss = gate::dismiss,
+    )
 }

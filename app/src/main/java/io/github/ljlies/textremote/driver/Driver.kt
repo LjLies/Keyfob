@@ -17,6 +17,8 @@ import io.github.ljlies.textremote.model.DeviceType
 interface Driver {
     val id: String
     val type: DeviceType
+    /** Models whose known state and settings mean the same (switching between them keeps them). */
+    val family: String get() = id
     /** Brand and model, as printed on the device (not translated). */
     val modelName: String
     /** Label of the device code field when setting the device up, or null if it has none. */
@@ -45,6 +47,12 @@ interface Driver {
 
     /** The SMS asking the device for the values of [group]. Empty if it can't be asked. */
     fun read(device: Device, group: SettingGroup): List<Outgoing>
+
+    /**
+     * The SMS asking for just [field], when reading the whole group takes several (zone names),
+     * or null.
+     */
+    fun readField(device: Device, group: SettingGroup, field: Field): Outgoing? = null
 
     /**
      * What to send to change [group] to [values] (all of the group's keys, changed or not).
@@ -185,6 +193,10 @@ class SettingGroup(
     val fields: List<Field>,
     /** Whether a change has to be confirmed (a code that could lock one out...). */
     val confirm: Boolean = false,
+    /** Read with a command the device's manual doesn't document: it may not answer. */
+    val tentativeRead: Boolean = false,
+    /** Said when confirming a change (what can go wrong). */
+    @StringRes val warning: Int? = null,
 )
 
 /** A one-off operation on the device settings screen. */

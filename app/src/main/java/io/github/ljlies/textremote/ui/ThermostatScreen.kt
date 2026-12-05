@@ -62,13 +62,26 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
     val s = LocalStatusColors.current
     val cooling = v[T.MODE] == "cool"
     val on = v[T.POWER] == "on"
+    val gate = LocalGate.current
+    val simple = LocalSimpleMode.current
+    val advanced = stringResource(R.string.thermo_night_warning)
+    @Composable
+    fun send(key: String, label: Int, arg: String? = null, warning: String? = null): () -> Unit {
+        val what = stringResource(label)
+        return { gate.run(device.name, what, warning = warning) { repo.command(device.id, key, arg) } }
+    }
+    val refresh = send(T.INFO, R.string.thermo_refresh)
+    val turnOn = send(T.ON, R.string.thermo_turn_on)
+    val turnOff = send(T.OFF, R.string.thermo_turn_off)
+    val nightOn = send(T.NIGHT_ON, R.string.thermo_night_turn_on, warning = advanced)
+    val nightOff = send(T.NIGHT_OFF, R.string.thermo_night_turn_off, warning = advanced)
 
     Scaffold(topBar = { Bar(device.name, onBack = nav::pop) { DeviceMenu(device, nav) } }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            RecentAlert(log, device.id, now)
+            RecentAlert(device, log, now, repo)
 
             // Room temperature
             SectionCard {
@@ -92,7 +105,7 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    OutlinedButton(onClick = { repo.command(device.id, T.INFO) }) {
+                    OutlinedButton(onClick = refresh) {
                         Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.thermo_refresh))
@@ -117,33 +130,18 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
                     }
                 }
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(selected = v[T.POWER] == "off", onClick = { repo.command(device.id, T.OFF) },
+                    SegmentedButton(selected = v[T.POWER] == "off", onClick = turnOff,
                         shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.thermo_off)) }
-                    SegmentedButton(selected = on, onClick = { repo.command(device.id, T.ON) },
+                    SegmentedButton(selected = on, onClick = turnOn,
                         shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.thermo_on)) }
                 }
             }
 
             Setpoint(device, repo)
 
-            // Heating / cooling
-            SectionCard(title = stringResource(R.string.thermo_mode)) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(selected = v[T.MODE] == "heat", onClick = { repo.command(device.id, T.HEAT) },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        icon = { Icon(Icons.Default.LocalFireDepartment, null, Modifier.size(18.dp)) }) {
-                        Text(stringResource(R.string.thermo_heating))
-                    }
-                    SegmentedButton(selected = cooling, onClick = { repo.command(device.id, T.COOL) },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        icon = { Icon(Icons.Default.AcUnit, null, Modifier.size(18.dp)) }) {
-                        Text(stringResource(R.string.thermo_cooling))
-                    }
-                }
-            }
-
-            // Night setback
-            if (driver.supports(T.NIGHT_ON)) SectionCard {
+            // Night setback: not an everyday control, and not in simple mode (heating or cooling
+            // is only in the device settings)
+            if (driver.supports(T.NIGHT_ON) && !simple) SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Bedtime, null)
                     Spacer(Modifier.width(12.dp))
@@ -151,9 +149,7 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
                         Text(stringResource(R.string.vemer_night), style = MaterialTheme.typography.titleMedium)
                         Text(nightSummary(device), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(checked = v[T.NIGHT] == "on", onCheckedChange = {
-                        repo.command(device.id, if (it) T.NIGHT_ON else T.NIGHT_OFF)
-                    })
+                    Switch(checked = v[T.NIGHT] == "on", onCheckedChange = { if (it) nightOn() else nightOff() })
                 }
                 TextButton(onClick = { nav.push(Nav.settings(device.id)) }, modifier = Modifier.align(Alignment.End)) {
                     Text(stringResource(R.string.thermo_night_change))
@@ -189,6 +185,8 @@ private fun Setpoint(device: Device, repo: Repository) {
     val current = device.values[T.SET]?.toDoubleOrNull()
     var chosen by rememberSaveable(device.id, current) { mutableStateOf(current ?: 20.0) }
     val changed = current == null || (chosen * 10).roundToInt() != (current * 10).roundToInt()
+    val gate = LocalGate.current
+    val setTo = stringResource(R.string.thermo_set_to, temperature(String.format(Locale.ROOT, "%.1f", chosen)))
     fun step(by: Double) { chosen = ((chosen + by) * 2).roundToInt() / 2.0; chosen = chosen.coerceIn(5.0, 35.0) }
     SectionCard(title = stringResource(R.string.thermo_target)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -208,7 +206,10 @@ private fun Setpoint(device: Device, repo: Repository) {
             }
         }
         if (changed) Button(
-            onClick = { repo.command(device.id, T.SETPOINT, String.format(Locale.ROOT, "%.1f", chosen)) },
+            onClick = {
+                val value = String.format(Locale.ROOT, "%.1f", chosen)
+                gate.run(device.name, setTo) { repo.command(device.id, T.SETPOINT, value) }
+            },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.thermo_set_to, temperature(String.format(Locale.ROOT, "%.1f", chosen)))) }
         else Text(stringResource(R.string.thermo_target_hint), style = MaterialTheme.typography.bodySmall,
@@ -220,6 +221,7 @@ private fun Setpoint(device: Device, repo: Repository) {
 private fun Details(device: Device) {
     val v = device.values
     val rows = buildList {
+        v[T.MODE]?.let { add(stringResource(R.string.thermo_mode) to stringResource(if (it == "cool") R.string.thermo_cooling else R.string.thermo_heating)) }
         v[T.OUTSIDE]?.let { add(stringResource(R.string.thermo_outside) to temperature(it)) }
         v[T.CONTACT]?.let { add(stringResource(R.string.thermo_contact) to stringResource(if (it == "open") R.string.vemer_contact_open else R.string.vemer_contact_closed)) }
         v[T.MAINS]?.let { add(stringResource(R.string.thermo_mains) to stringResource(if (it == "yes") R.string.thermo_mains_ok else R.string.thermo_mains_out)) }

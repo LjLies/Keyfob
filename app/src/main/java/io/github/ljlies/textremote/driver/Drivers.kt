@@ -8,7 +8,7 @@ import io.github.ljlies.textremote.model.DeviceType
 
 /** The supported models. A new model is a new [Driver] listed here. */
 object Drivers {
-    val all: List<Driver> = listOf(ChuangoG5, VemerThermoGsm)
+    val all: List<Driver> = listOf(EminentEM8610, ChuangoG5, VemerThermoGsm)
 
     fun of(type: DeviceType) = all.filter { it.type == type }
 

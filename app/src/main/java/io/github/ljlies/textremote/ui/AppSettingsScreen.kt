@@ -49,6 +49,8 @@ fun AppSettingsScreen(settings: AppSettings, repo: Repository, nav: Nav) {
     var widgetsSkip by remember { mutableStateOf(settings.widgetsSkipLock) }
     var confirm by remember { mutableStateOf(settings.confirmCommands) }
     var openSingle by remember { mutableStateOf(settings.openSingleDevice) }
+    var confirmAll by remember { mutableStateOf(settings.confirmAll) }
+    val simple by settings.simpleModeState
     var dialog by remember { mutableStateOf<String?>(null) }
     // Setting a PIN: entered once, then again
     var newPin by remember { mutableStateOf<String?>(null) }
@@ -107,6 +109,12 @@ fun AppSettingsScreen(settings: AppSettings, repo: Repository, nav: Nav) {
                 SwitchRow(R.string.settings_widgets_skip, R.string.settings_widgets_skip_desc, widgetsSkip) {
                     settings.widgetsSkipLock = it; widgetsSkip = it
                 }
+            }
+
+            Heading(R.string.settings_use)
+            SwitchRow(R.string.settings_simple, R.string.settings_simple_desc, simple) { settings.simpleMode = it }
+            SwitchRow(R.string.settings_confirm_all, R.string.settings_confirm_all_desc, confirmAll) {
+                settings.confirmAll = it; confirmAll = it
             }
 
             Heading(R.string.settings_home_screen)

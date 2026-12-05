@@ -7,6 +7,7 @@ import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Button
@@ -84,8 +87,14 @@ fun DeviceSettingsScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Re
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Text(stringResource(R.string.device_settings_intro, device.name), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+                    Row(Modifier.padding(16.dp)) {
+                        Icon(Icons.Default.WarningAmber, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.device_settings_intro, device.name), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer)
+                    }
+                }
             }
             item { SendState(log, device.id, now) }
             items(driver.groups, key = { it.id }) { group -> GroupCard(device, group, repo, now) }
@@ -130,6 +139,9 @@ private fun GroupCard(device: Device, group: SettingGroup, repo: Repository, now
     val changed = edits.any { (k, v) -> v != known[k] }
     val valid = group.fields.all { valid(it, values[it.key] ?: "") }
     var confirming by remember { mutableStateOf(false) }
+    val gate = LocalGate.current
+    val title = stringResource(group.title)
+    val readWhat = stringResource(R.string.log_read, title)
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -153,12 +165,26 @@ private fun GroupCard(device: Device, group: SettingGroup, repo: Repository, now
                     ?: stringResource(if (reads > 0) R.string.not_read else R.string.not_readable),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (group.tentativeRead) Text(stringResource(R.string.tentative_read), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             group.fields.forEach { field ->
-                FieldEditor(device, field, values[field.key] ?: "") { edits[field.key] = it }
+                val single = driver.readField(device, group, field)
+                if (single == null) FieldEditor(device, field, values[field.key] ?: "") { edits[field.key] = it }
+                else Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { FieldEditor(device, field, values[field.key] ?: "") { edits[field.key] = it } }
+                    // Just this one, when the whole group takes many SMS
+                    val label = labelOf(field)
+                    val what = stringResource(R.string.log_read, label)
+                    IconButton(onClick = {
+                        gate.run(device.name, what) { edits.remove(field.key); repo.readField(device.id, group, field) }
+                    }) { Icon(Icons.Default.Download, what) }
+                }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 if (changed) TextButton(onClick = { edits.clear() }) { Text(stringResource(R.string.undo)) }
-                if (reads > 0) OutlinedButton(onClick = { edits.clear(); repo.readGroup(device.id, group) }) {
+                if (reads > 0) OutlinedButton(onClick = {
+                    gate.run(device.name, readWhat, sms = reads) { edits.clear(); repo.readGroup(device.id, group) }
+                }) {
                     Text(pluralStringResource(R.plurals.read_from_device, reads, reads))
                 }
                 Button(enabled = changed && valid, onClick = { confirming = true }) { Text(stringResource(R.string.send)) }
@@ -176,6 +202,7 @@ private fun GroupCard(device: Device, group: SettingGroup, repo: Repository, now
             add("")
             add(pluralStringResource(R.plurals.confirm_sms, sms, sms))
             if (plan.fetch.isNotEmpty()) add(stringResource(R.string.confirm_fetch))
+            group.warning?.let { add(stringResource(it)) }
             if (group.confirm) add(stringResource(R.string.confirm_code_change))
         }.joinToString("\n")
         Confirm(

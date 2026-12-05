@@ -47,33 +47,38 @@ private val Dark = darkColorScheme(
     surfaceContainer = Color(0xFF1F1F25), surfaceContainerHigh = Color(0xFF29292F),
     surfaceContainerHighest = Color(0xFF34343A),
     outline = Color(0xFF91909A), outlineVariant = Color(0xFF46464F),
-    error = Color(0xFFFFB4AB), errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
+    error = Color(0xFFFFB4AB), errorContainer = Color(0xFF6E1F1A), onErrorContainer = Color(0xFFFFDAD6),
 )
 
-/** Colors of the alarm states and of heating/cooling, beyond Material's roles. */
+/**
+ * Colors of the alarm states and of heating/cooling, beyond Material's roles: a soft container
+ * with its content color (state icons), and a strong color with the color on it (the current
+ * state's button; outlines and icons of the others).
+ */
 @Immutable
 data class StatusColors(
-    val armed: Color, val onArmed: Color,
-    val home: Color, val onHome: Color,
-    val disarmed: Color, val onDisarmed: Color,
+    val armed: Color, val onArmed: Color, val armedStrong: Color, val onArmedStrong: Color,
+    val home: Color, val onHome: Color, val homeStrong: Color, val onHomeStrong: Color,
+    val disarmed: Color, val onDisarmed: Color, val disarmedStrong: Color, val onDisarmedStrong: Color,
     val heat: Color, val onHeat: Color,
     val cool: Color, val onCool: Color,
 )
 
 private val LightStatus = StatusColors(
-    armed = Color(0xFFFFDAD5), onArmed = Color(0xFF7A1C17),
-    home = Color(0xFFFFE08F), onHome = Color(0xFF5A4300),
-    disarmed = Color(0xFFC9EFC4), onDisarmed = Color(0xFF14501B),
+    armed = Color(0xFFFFDAD5), onArmed = Color(0xFF7A1C17), armedStrong = Color(0xFFB3261E), onArmedStrong = Color.White,
+    home = Color(0xFFFFE08F), onHome = Color(0xFF5A4300), homeStrong = Color(0xFF7D5700), onHomeStrong = Color.White,
+    disarmed = Color(0xFFC9EFC4), onDisarmed = Color(0xFF14501B), disarmedStrong = Color(0xFF2E6B30), onDisarmedStrong = Color.White,
     heat = Color(0xFFFFDBCB), onHeat = Color(0xFF7A3100),
     cool = Color(0xFFCCE7FF), onCool = Color(0xFF004A75),
 )
 
+// At night, deep muted containers with light content, as Material's own dark roles
 private val DarkStatus = StatusColors(
-    armed = Color(0xFF8C2A23), onArmed = Color(0xFFFFDAD5),
-    home = Color(0xFF6B5000), onHome = Color(0xFFFFE08F),
-    disarmed = Color(0xFF1F5E26), onDisarmed = Color(0xFFC9EFC4),
-    heat = Color(0xFF7F3A10), onHeat = Color(0xFFFFDBCB),
-    cool = Color(0xFF00507E), onCool = Color(0xFFCCE7FF),
+    armed = Color(0xFF4F1E1A), onArmed = Color(0xFFFFB4AB), armedStrong = Color(0xFFFFB4AB), onArmedStrong = Color(0xFF690005),
+    home = Color(0xFF433400), onHome = Color(0xFFF5D27A), homeStrong = Color(0xFFF2C14E), onHomeStrong = Color(0xFF3F2E00),
+    disarmed = Color(0xFF1C3B20), onDisarmed = Color(0xFFA6D8A9), disarmedStrong = Color(0xFF95D5A0), onDisarmedStrong = Color(0xFF0A3912),
+    heat = Color(0xFF4E2611), onHeat = Color(0xFFFFB68E),
+    cool = Color(0xFF0E3350), onCool = Color(0xFF9CCBFB),
 )
 
 val LocalStatusColors = staticCompositionLocalOf { LightStatus }
