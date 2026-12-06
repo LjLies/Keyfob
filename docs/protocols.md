@@ -108,11 +108,20 @@ and the state.
 | `TERMO NUMERO number` | `TERMO NUMBER number` | `TERMO NUMERO= …` / `TERMO NUMBER …` |
 | `OROLOGIO` | `CLOCK` | `OROLOGIO=01/07/2014 14.31` / `CLOCK=…` |
 
-A real Italian thermostat, switched off, replies to `TERMO INFO` with
-`INT=9.7 C (REG) CONTATTO=APERTO TERMO=SPENTO(RISC) ANTIGELO=5.2 C  RELE=SPENTO ALIM=SI GSM=80%
-NSIM=… 06/12/2026 23:27:51`: shorter words than the manual's (`ALIM`, `NSIM`), the state with the
-heating/cooling mode, and frost protection. The target temperature isn't there while it's off, so
-the app's update asks `TERMO INFO TSET`, and `TSET` alone replies with it.
+A real Italian thermostat replies to `TERMO INFO` differently from the manual: shorter words
+(`ALIM`, `NSIM`), the state with the heating/cooling mode, frost protection, and the target only
+while it's on. Off: `INT=9.7 C (REG) CONTATTO=APERTO TERMO=SPENTO(RISC) ANTIGELO=5.2 C
+RELE=SPENTO ALIM=SI GSM=80% NSIM=… 06/12/2026 23:27:51`. On, the state is `MANUALE`, not
+`ACCESO`: `INT=19.8 C (REG) EXT=80.0 C  TERMO=MANUALE(RISC) TSET=20.0 C  RELE=ACCESO ALIM=SI …`.
+The driver takes any state but `SPENTO` / `OFF` as on.
+
+So that the target is known while it's off too, the app's update asks `TERMO INFO TSET`. The
+reply is one SMS, with `TSET=18.5 C` stuck to the time: `… 23:47:22TSET=18.5 C`. (The manual
+says chained commands are carried out only if their replies fit in one SMS. This was tried with
+the thermostat off; on, the info is about as long.)
+
+`TERMO ACCESO 21.0` turns it on with a target (not in the manual), replying `TERMO=ACCESO` then
+`(TSET=21.0 C INT=11.5 C )`.
 
 Alerts: `ALLARME ALIMENTAZIONE=INTERROTTA (…)` / `POWER ALARM=INTERRUPTED (…)`, `FINE ALLARME
 ALIMENTAZIONE=RIPRISTINATA (…)` / `END POWER ALARM=RESTORE (…)`, temperature alarms, the external
