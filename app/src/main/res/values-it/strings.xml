@@ -168,7 +168,7 @@
     <string name="thermo_keep_off">Lascia spento</string>
     <string name="thermo_keep_on">Lascia acceso</string>
     <string name="thermo_target_off">Il termostato è spento: accendendolo, imposti questa.</string>
-    <string name="thermo_target_hint">Cambiala con − e +, poi inviala.</string>
+    <string name="thermo_target_hint">Cambiala con − e +.</string>
     <string name="thermo_set_to">Imposta a %s</string>
     <string name="thermo_lower">Abbassa</string>
     <string name="thermo_raise">Alza</string>

@@ -3,6 +3,13 @@
 
 package io.github.ljlies.keyfob.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -223,45 +230,51 @@ private fun PowerAndTarget(
             )
             RepeatingButton({ step(0.5) }) { Icon(Icons.Default.Add, stringResource(R.string.thermo_raise)) }
         }
-        if (changed) {
-            // The switch becomes the choice of what to do with the new target: both set it
-            val setTo = stringResource(R.string.thermo_set_and, shown!!)
-            val value = oneDecimal(chosen!!)
-            val offLabel = stringResource(if (power == "off") R.string.thermo_keep_off else R.string.thermo_turn_off)
-            val onLabel = stringResource(if (power == "on") R.string.thermo_keep_on else R.string.thermo_turn_on)
-            fun confirm(label: String) = "$setTo ${label.replaceFirstChar { it.lowercase() }}"
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(setTo + "…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        // One line above the switch, always there so the switch doesn't move: a hint, or once the
+        // target is changed, what the switch now does with it. They fade into each other.
+        val setTo = shown?.let { stringResource(R.string.thermo_set_and, it) } ?: ""
+        val hint = stringResource(when {
+            chosen == null -> R.string.thermo_target_unknown
+            power == "off" -> R.string.thermo_target_off
+            else -> R.string.thermo_target_hint
+        })
+        AnimatedContent(changed, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "line",
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { isChanged ->
+            if (isChanged) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("$setTo…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 IconButton(onClick = { choose(current) }) {
                     Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.undo))
                 }
             }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = power == "off", shape = SegmentedButtonDefaults.itemShape(0, 2), onClick = {
-                    gate.run(device.name, confirm(offLabel)) {
-                        if (power == "off") repo.command(device.id, T.SETPOINT, value)
-                        else repo.command(device.id, T.OFF, value)
-                    }
-                }) { Text(offLabel) }
-                SegmentedButton(selected = power == "on", shape = SegmentedButtonDefaults.itemShape(1, 2), onClick = {
-                    gate.run(device.name, confirm(onLabel)) {
-                        if (power == "on") repo.command(device.id, T.SETPOINT, value)
-                        else repo.command(device.id, T.ON, value)
-                    }
-                }) { Text(onLabel) }
-            }
-        } else {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(selected = power == "off", onClick = turnOff,
-                    shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.thermo_off)) }
-                SegmentedButton(selected = power == "on", onClick = turnOn,
-                    shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.thermo_on)) }
-            }
-            Hint(stringResource(when {
-                chosen == null -> R.string.thermo_target_unknown
-                power == "off" -> R.string.thermo_target_off
-                else -> R.string.thermo_target_hint
-            }))
+            else Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { Hint(hint) }
+        }
+        // Once the target is changed, the switch is the choice of what to do with it: both set it
+        val offLabel = stringResource(when {
+            !changed -> R.string.thermo_off
+            power == "off" -> R.string.thermo_keep_off
+            else -> R.string.thermo_turn_off
+        })
+        val onLabel = stringResource(when {
+            !changed -> R.string.thermo_on
+            power == "on" -> R.string.thermo_keep_on
+            else -> R.string.thermo_turn_on
+        })
+        fun confirm(label: String) = "$setTo ${label.replaceFirstChar { it.lowercase() }}"
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SegmentedButton(selected = power == "off", shape = SegmentedButtonDefaults.itemShape(0, 2), onClick = {
+                if (!changed) turnOff()
+                else gate.run(device.name, confirm(offLabel)) {
+                    if (power == "off") repo.command(device.id, T.SETPOINT, oneDecimal(chosen!!))
+                    else repo.command(device.id, T.OFF, oneDecimal(chosen!!))
+                }
+            }) { Crossfade(offLabel, label = "off") { Text(it) } }
+            SegmentedButton(selected = power == "on", shape = SegmentedButtonDefaults.itemShape(1, 2), onClick = {
+                if (!changed) turnOn()
+                else gate.run(device.name, confirm(onLabel)) {
+                    if (power == "on") repo.command(device.id, T.SETPOINT, oneDecimal(chosen!!))
+                    else repo.command(device.id, T.ON, oneDecimal(chosen!!))
+                }
+            }) { Crossfade(onLabel, label = "on") { Text(it) } }
         }
     }
 }
