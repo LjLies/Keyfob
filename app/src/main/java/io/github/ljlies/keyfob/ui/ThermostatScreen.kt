@@ -3,6 +3,12 @@
 
 package io.github.ljlies.keyfob.ui
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +30,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -74,7 +82,7 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
     // The target on screen: the thermostat's, or the one being chosen with − and +. Null while
     // neither is known.
     val current = v[T.SET]?.toDoubleOrNull()
-    var chosen by rememberSaveable(device.id, current) { mutableStateOf(current) }
+    var chosen by rememberSaveable(device.id, current) { mutableStateOf<Double?>(current) }
     // Turning on sends the target on screen with it (see the driver), so what's seen is what's set
     val turnOnAt = stringResource(R.string.thermo_turn_on_at, temperature(oneDecimal(chosen ?: 0.0)))
     val plainOn = send(T.ON, R.string.thermo_turn_on)
@@ -126,29 +134,8 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
 
             SendState(log, device.id, now)
 
-            // On / off
-            SectionCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.PowerSettingsNew, null)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.thermo_power), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(when (v[T.POWER]) {
-                            "on" -> R.string.thermo_on
-                            "off" -> R.string.thermo_off_frost
-                            else -> R.string.state_unknown
-                        }), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(selected = v[T.POWER] == "off", onClick = turnOff,
-                        shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.thermo_off)) }
-                    SegmentedButton(selected = on, onClick = turnOn,
-                        shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.thermo_on)) }
-                }
-            }
-
-            Setpoint(device, repo, current, chosen, { chosen = it }, v[T.POWER], turnOn)
+            // On / off and the target, together, like on a thermostat
+            PowerAndTarget(device, repo, current, chosen, { chosen = it }, turnOn, turnOff)
 
             // Night setback: not an everyday control, and not in simple mode (heating or cooling
             // is only in the device settings)
@@ -194,50 +181,114 @@ private fun nightSummary(device: Device): String {
 private fun oneDecimal(t: Double) = String.format(Locale.ROOT, "%.1f", t)
 
 @Composable
-private fun Setpoint(
-    device: Device, repo: Repository, current: Double?, chosen: Double?, choose: (Double) -> Unit,
-    power: String?, turnOn: () -> Unit,
+private fun PowerAndTarget(
+    device: Device, repo: Repository, current: Double?, chosen: Double?, choose: (Double?) -> Unit,
+    turnOn: () -> Unit, turnOff: () -> Unit,
 ) {
+    val power = device.values[T.POWER]
     val changed = chosen != null && (current == null || (chosen * 10).roundToInt() != (current * 10).roundToInt())
     val gate = LocalGate.current
     val shown = chosen?.let { temperature(oneDecimal(it)) }
-    val setTo = stringResource(R.string.thermo_set_to, shown ?: "")
-    val setStayOff = stringResource(R.string.thermo_set_stay_off, shown ?: "")
     // From an unknown target, − and + start at 20°
     fun step(by: Double) = choose(chosen?.let { (((it + by) * 2).roundToInt() / 2.0).coerceIn(5.0, 35.0) } ?: 20.0)
-    fun set(what: String) = gate.run(device.name, what) { repo.command(device.id, T.SETPOINT, oneDecimal(chosen!!)) }
-    SectionCard(title = stringResource(R.string.thermo_target)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            FilledTonalIconButton(onClick = { step(-0.5) }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Default.Remove, stringResource(R.string.thermo_lower))
+    SectionCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.PowerSettingsNew, null)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.thermo_power), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(when (power) {
+                    "on" -> R.string.thermo_on
+                    "off" -> R.string.thermo_off_frost
+                    else -> R.string.state_unknown
+                }), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+        Text(stringResource(R.string.thermo_target), style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            RepeatingButton({ step(-0.5) }) { Icon(Icons.Default.Remove, stringResource(R.string.thermo_lower)) }
             Text(
                 shown ?: "–",
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = if (changed) FontWeight.Bold else FontWeight.Normal,
-                color = if (changed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                color = when {
+                    changed -> MaterialTheme.colorScheme.primary
+                    // Off: the thermostat isn't using it now
+                    power == "off" -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
                 modifier = Modifier.weight(1f),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
-            FilledTonalIconButton(onClick = { step(0.5) }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Default.Add, stringResource(R.string.thermo_raise))
-            }
+            RepeatingButton({ step(0.5) }) { Icon(Icons.Default.Add, stringResource(R.string.thermo_raise)) }
         }
-        when {
-            chosen == null -> Hint(stringResource(R.string.thermo_target_unknown))
-            !changed -> Hint(stringResource(R.string.thermo_target_hint))
-            // While off: turn on at it, or only set it
-            power == "off" -> {
-                Button(onClick = turnOn, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.thermo_on_and_set))
-                }
-                OutlinedButton(onClick = { set(setStayOff) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.thermo_set_only))
+        if (changed) {
+            // The switch becomes the choice of what to do with the new target: both set it
+            val setTo = stringResource(R.string.thermo_set_and, shown!!)
+            val value = oneDecimal(chosen!!)
+            val offLabel = stringResource(if (power == "off") R.string.thermo_keep_off else R.string.thermo_turn_off)
+            val onLabel = stringResource(if (power == "on") R.string.thermo_keep_on else R.string.thermo_turn_on)
+            fun confirm(label: String) = "$setTo ${label.replaceFirstChar { it.lowercase() }}"
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(setTo + "…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                IconButton(onClick = { choose(current) }) {
+                    Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.undo))
                 }
             }
-            else -> Button(onClick = { set(setTo) }, modifier = Modifier.fillMaxWidth()) { Text(setTo) }
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(selected = power == "off", shape = SegmentedButtonDefaults.itemShape(0, 2), onClick = {
+                    gate.run(device.name, confirm(offLabel)) {
+                        if (power == "off") repo.command(device.id, T.SETPOINT, value)
+                        else repo.command(device.id, T.OFF, value)
+                    }
+                }) { Text(offLabel) }
+                SegmentedButton(selected = power == "on", shape = SegmentedButtonDefaults.itemShape(1, 2), onClick = {
+                    gate.run(device.name, confirm(onLabel)) {
+                        if (power == "on") repo.command(device.id, T.SETPOINT, value)
+                        else repo.command(device.id, T.ON, value)
+                    }
+                }) { Text(onLabel) }
+            }
+        } else {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(selected = power == "off", onClick = turnOff,
+                    shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.thermo_off)) }
+                SegmentedButton(selected = power == "on", onClick = turnOn,
+                    shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.thermo_on)) }
+            }
+            Hint(stringResource(when {
+                chosen == null -> R.string.thermo_target_unknown
+                power == "off" -> R.string.thermo_target_off
+                else -> R.string.thermo_target_hint
+            }))
         }
     }
+}
+
+/** A button that, held down, repeats its action. */
+@Composable
+private fun RepeatingButton(action: () -> Unit, content: @Composable () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val latest by rememberUpdatedState(action)
+    var repeated by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed) {
+        if (!pressed) return@LaunchedEffect
+        repeated = false
+        delay(400)
+        while (true) {
+            repeated = true
+            latest()
+            delay(120)
+        }
+    }
+    FilledTonalIconButton(
+        // A plain tap steps once; after repeating, letting go doesn't step again
+        onClick = { if (!repeated) latest(); repeated = false },
+        interactionSource = interaction,
+        modifier = Modifier.size(56.dp),
+    ) { content() }
 }
 
 @Composable

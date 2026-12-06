@@ -109,6 +109,8 @@ class DriverTest {
         assertEquals("1234 TERMO INFO TSET", VemerThermoGsm.command(thermo, ThermostatCommands.INFO)!!.text)
         assertEquals("1234 TSET 20.5", VemerThermoGsm.command(thermo, ThermostatCommands.SETPOINT, "20.5")!!.text)
         assertEquals("TERMO ACCESO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.ON)!!.text)
+        assertEquals("TSET 19.5 TERMO SPENTO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.OFF, "19.5")!!.text)
+        assertEquals("TERMO SPENTO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.OFF)!!.text)
         // Turning on sends the known target with it
         val withTarget = thermo.copy(pin = "", values = mapOf(ThermostatCommands.SET to "20.5"))
         assertEquals("TERMO ACCESO 20.5", VemerThermoGsm.command(withTarget, ThermostatCommands.ON)!!.text)

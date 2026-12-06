@@ -208,7 +208,9 @@ object VemerThermoGsm : Driver {
             // target the app shows ("TERMO ACCESO 21.0")
             ThermostatCommands.ON -> listOfNotNull("TERMO ${w.on}",
                 (arg ?: device.values[SET])?.toDoubleOrNull()?.let { decimal(it.coerceIn(2.0, 50.0)) }).joinToString(" ")
-            ThermostatCommands.OFF -> "TERMO ${w.off}"
+            // With a target, setting it first ("TSET 19.0 TERMO SPENTO")
+            ThermostatCommands.OFF -> listOfNotNull(
+                arg?.toDoubleOrNull()?.let { "TSET ${decimal(it.coerceIn(2.0, 50.0))}" }, "TERMO ${w.off}").joinToString(" ")
             ThermostatCommands.HEAT -> "TERMO ${w.heat}"
             ThermostatCommands.COOL -> "TERMO ${w.cool}"
             ThermostatCommands.NIGHT_ON -> "${w.night} ON"

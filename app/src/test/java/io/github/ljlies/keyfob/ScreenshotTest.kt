@@ -133,6 +133,14 @@ class ScreenshotTest {
     }
 
     @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
+    fun thermostatOffIt() = shoot("thermostat-off-it") { ThermostatScreen(thermostatOff(), emptyList(), nav(), repo) }
+
+    @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
+    fun thermostatOnChangedIt() = shoot("thermostat-on-changed-it", clickDescription = "Abbassa") {
+        ThermostatScreen(repo.device("t")!!, emptyList(), nav(), repo)
+    }
+
+    @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
     fun thermostatUnknownIt() = shoot("thermostat-unknown-it") {
         ThermostatScreen(repo.device("t")!!.let { it.copy(values = it.values - ThermostatCommands.SET) }, emptyList(), nav(), repo)
     }
