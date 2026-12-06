@@ -92,6 +92,7 @@ and the state.
 | Italian | English | Reply (Italian / English) |
 |---|---|---|
 | `TERMO INFO` | `TERMO INFO` | `INT=20.1°C (REG)`, `EXT=-10.3°C` or `CONTATTO=APERTO` / `CONTACT OPEN`, `RELE=ACCESO (RISC)`, `ALIMENTAZIONE=SI` / `POWER=YES`, `GSM=100%`, `N SIM=…`, date, time |
+| `TSET` | `TSET` | `TSET=18.5 C`: the target temperature, also while the thermostat is off |
 | `TERMO ACCESO` / `SPENTO` | `TERMO ON` / `OFF` | `TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=5.0 C)` / `TERMO=ON (…)`, `TERMO=SPENTO (ANTIGELO=DISABILITATO)` / `TERMO=OFF (ANTIFREEZE=DISABLED)` |
 | `TERMO RISCALDAMENTO` / `CONDIZIONAMENTO` | `TERMO HEATING` / `COOLING` | `TERMO=RISCALDAMENTO` / `TERMO=HEATING` |
 | `TSET 18.0` | `TSET 18.0` | `TSET=18.0 °C (ESTATE)` / `(SUMMER)` |
@@ -106,6 +107,12 @@ and the state.
 | `PASSWORD 1234` | `PASSWORD 1234` | |
 | `TERMO NUMERO number` | `TERMO NUMBER number` | `TERMO NUMERO= …` / `TERMO NUMBER …` |
 | `OROLOGIO` | `CLOCK` | `OROLOGIO=01/07/2014 14.31` / `CLOCK=…` |
+
+A real Italian thermostat, switched off, replies to `TERMO INFO` with
+`INT=9.7 C (REG) CONTATTO=APERTO TERMO=SPENTO(RISC) ANTIGELO=5.2 C  RELE=SPENTO ALIM=SI GSM=80%
+NSIM=… 06/12/2026 23:27:51`: shorter words than the manual's (`ALIM`, `NSIM`), the state with the
+heating/cooling mode, and frost protection. The target temperature isn't there while it's off, so
+the app's update asks `TERMO INFO TSET`, and `TSET` alone replies with it.
 
 Alerts: `ALLARME ALIMENTAZIONE=INTERROTTA (…)` / `POWER ALARM=INTERRUPTED (…)`, `FINE ALLARME
 ALIMENTAZIONE=RIPRISTINATA (…)` / `END POWER ALARM=RESTORE (…)`, temperature alarms, the external

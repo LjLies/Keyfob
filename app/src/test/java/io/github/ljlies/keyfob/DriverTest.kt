@@ -106,7 +106,7 @@ class DriverTest {
 
     @Test
     fun vemerCommandsCarryThePassword() {
-        assertEquals("1234 TERMO INFO", VemerThermoGsm.command(thermo, ThermostatCommands.INFO)!!.text)
+        assertEquals("1234 TERMO INFO TSET", VemerThermoGsm.command(thermo, ThermostatCommands.INFO)!!.text)
         assertEquals("1234 TSET 20.5", VemerThermoGsm.command(thermo, ThermostatCommands.SETPOINT, "20.5")!!.text)
         assertEquals("TERMO ACCESO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.ON)!!.text)
     }
@@ -144,6 +144,32 @@ class DriverTest {
         assertTrue(Device.STATUS in r.refreshed)
         val ext = VemerThermoGsm.interpret(thermo, "INT=20.1°C\nEXT=-10.3°C (REG)\nRELE=SPENTO\nGSM=80%", ThermostatCommands.INFO)
         assertEquals("-10.3", ext.values[ThermostatCommands.OUTSIDE])
+    }
+
+    @Test
+    fun vemerInfoFromARealThermostat() {
+        // An Italian Thermo GSM, switched off, asked "TERMO INFO TSET" (SIM number changed)
+        val info = "INT=9.7 C (REG) CONTATTO=APERTO TERMO=SPENTO(RISC) ANTIGELO=5.2 C  RELE=SPENTO ALIM=SI " +
+            "GSM=80% NSIM=3331234567 06/12/2026 23:27:51"
+        for (text in listOf(info, info.replace("  ", "\n").replace(" ", "\n"), "$info TSET=18.5 C")) {
+            val r = VemerThermoGsm.interpret(thermo, text, ThermostatCommands.INFO)
+            assertTrue(r.matched)
+            assertEquals("9.7", r.values[ThermostatCommands.INSIDE])
+            assertEquals("open", r.values[ThermostatCommands.CONTACT])
+            assertEquals("off", r.values[ThermostatCommands.POWER])
+            assertEquals("heat", r.values[ThermostatCommands.MODE])
+            assertEquals("on", r.values[VemerThermoGsm.FROST])
+            assertEquals("5.2", r.values[VemerThermoGsm.FROST_TEMP])
+            assertEquals("off", r.values[ThermostatCommands.RELAY])
+            assertEquals("yes", r.values[ThermostatCommands.MAINS])
+            assertEquals("80", r.values[ThermostatCommands.SIGNAL])
+            assertEquals("3331234567", r.values[VemerThermoGsm.SIM])
+            assertEquals("06/12/2026 23:27:51", r.values[ThermostatCommands.CLOCK])
+            assertEquals("it", r.values[VemerThermoGsm.LANGUAGE])
+            assertTrue(Device.STATUS in r.refreshed)
+        }
+        assertEquals("18.5", VemerThermoGsm.interpret(thermo, "$info TSET=18.5 C", ThermostatCommands.INFO).values[ThermostatCommands.SET])
+        assertEquals("18.5", VemerThermoGsm.interpret(thermo, "TSET=18.5 C", ThermostatCommands.INFO).values[ThermostatCommands.SET])
     }
 
     @Test
