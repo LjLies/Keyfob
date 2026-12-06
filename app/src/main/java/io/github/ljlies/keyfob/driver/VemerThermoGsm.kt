@@ -327,11 +327,14 @@ object VemerThermoGsm : Driver {
 
     // Patterns of the replies (upper case), in both languages
     private const val NUMBER = """(-?\d+(?:[.,]\d+)?)"""
-    private val RE_POWER = Regex("""\bTERMO\s*=\s*"?(ACCESO|SPENTO|ON|OFF)\b""")
+    // "TERMO=ACCESO", "TERMO=SPENTO", and in the info of one that's on, "TERMO=MANUALE(RISC)": any
+    // word but SPENTO / OFF is on, except the heating/cooling replies
+    private val RE_POWER = Regex("""\bTERMO\s*=\s*"?(?!RISCALDAMENTO|CONDIZIONAMENTO|HEATING|COOLING)([A-Z]+)""")
     private val RE_MODE = Regex("""\bTERMO\s*=\s*"?(RISCALDAMENTO|CONDIZIONAMENTO|HEATING|COOLING)""")
     // In the info: "TERMO=SPENTO(RISC)"
-    private val RE_POWER_MODE = Regex("""\bTERMO\s*=\s*"?(?:ACCESO|SPENTO|ON|OFF)"?\s*\((RISC|COND|HEAT|COOL)\w*\)""")
-    private val RE_SET = Regex("""\bT?SET\s*=\s*$NUMBER""")
+    private val RE_POWER_MODE = Regex("""\bTERMO\s*=\s*"?[A-Z]+"?\s*\((RISC|COND|HEAT|COOL)\w*\)""")
+    // Also stuck to the info's time: "23:47:22TSET=18.5 C"
+    private val RE_SET = Regex("""(?<![A-Z])T?SET\s*=\s*$NUMBER""")
     private val RE_SEASON = Regex("""\((ESTATE|INVERNO|SUMMER|WINTER)\)""")
     private val RE_INT = Regex("""\bT?INT\s*=\s*$NUMBER""")
     private val RE_EXT = Regex("""\bT?EXT\s*=\s*$NUMBER""")
@@ -344,7 +347,7 @@ object VemerThermoGsm : Driver {
     private val RE_FROST = Regex("""\b(?:ANTIGELO|ANTIFREEZE)\s*=\s*(DISABILITATO|DISABLED|$NUMBER)""")
     private val RE_NIGHT = Regex("""\b(?:NOTTE|NIGHT)\s*=\s*(ON|OFF)(?:\s*\(\s*-?\s*$NUMBER\s*°?\s*C?\s*INI\s*(\d{1,2}[:.]\d{2})\s*END\s*(\d{1,2}[:.]\d{2})\s*\))?""")
     private val RE_DATE = Regex("""\b(\d{2})[./](\d{2})[./](\d{2,4})\b""")
-    private val RE_TIME = Regex("""\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b""")
+    private val RE_TIME = Regex("""\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?!\d)""")
     private val RE_CLOCK = Regex("""\b(?:OROLOGIO|CLOCK)\s*=\s*(.+)""")
     private val RE_FORWARD = Regex("""\b(?:INOLTRA|FORWARD)\s*=\s*([1-5]|NESSUNO|NONE)\b""")
     private val RE_BOOK = Regex("""\b([1-5])\s*=\s*(\+?\d+|VUOTO|EMPTY)""")
@@ -369,7 +372,7 @@ object VemerThermoGsm : Driver {
             ITALIAN_WORDS.containsMatchIn(t) -> values[LANGUAGE] = "it"
             ENGLISH_WORDS.containsMatchIn(t) -> values[LANGUAGE] = "en"
         }
-        RE_POWER.find(t)?.let { values[POWER] = if (it.groupValues[1] in setOf("ACCESO", "ON")) "on" else "off" }
+        RE_POWER.find(t)?.let { values[POWER] = if (it.groupValues[1] in setOf("SPENTO", "OFF")) "off" else "on" }
         RE_MODE.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("RISCALDAMENTO", "HEATING")) "heat" else "cool" }
         RE_POWER_MODE.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("RISC", "HEAT")) "heat" else "cool" }
         RE_SEASON.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("INVERNO", "WINTER")) "heat" else "cool" }
