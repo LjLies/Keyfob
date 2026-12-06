@@ -139,6 +139,10 @@ Alerts: `ALLARME ALIMENTAZIONE=INTERROTTA (…)` / `POWER ALARM=INTERRUPTED (…
 ALIMENTAZIONE=RIPRISTINATA (…)` / `END POWER ALARM=RESTORE (…)`, temperature alarms, the external
 contact's text, and messages it doesn't understand that it forwards from the phone company.
 
+The state `MANUALE` is probably left over from Vemer's chronothermostats, whose protocol is a
+fuller version of this one: they can follow a weekly schedule (`… ACCESO AUTOMATICO`) or a fixed
+target (`… ACCESO MANUALE`). The Thermo GSM has no schedule, so it is always "manual" when on.
+
 **Assumed**:
 
 - The English info reply's relay line is `RELAY=…` (the English manual's example has none; the
@@ -153,3 +157,18 @@ contact's text, and messages it doesn't understand that it forwards from the pho
   alert.
 - The reply to `PASSWORD`: once the thermostat replies to it, the new password is stored in the
   app.
+
+## Other Vemer models (not supported yet)
+
+Vemer's app also controls its GSM chronothermostats, which the app could support later. Nobody
+has tried them, so this is only what Vemer's app sends:
+
+| Model in Vemer's app | Commands |
+|---|---|
+| Mithos GSM, Mithos RF | `MITHOS INFO`, `MITHOS INFO TUTTO`, `MITHOS ACCESO AUTOMATICO` / `MANUALE`, `MITHOS SPENTO`, `MITHOS OROLOGIO`, `MITHOS OUTRF …` (RF), temperatures `T1`, `T2`, `T3` |
+| "Tuo" GSM | `CRONO INFO`, `CRONO INFO TUTTO`, `CRONO ACCESO AUTOMATICO` / `MANUALE`, `CRONO SPENTO` |
+
+Each answers its model and firmware version with `TERMO Rev.…`, `MITHOS 230 Rev.…` or `TUO GSM
+Rev.…`, and its state as `MITHOS=ACCESO (AUTOMATICO …`, `CRONO=ACCESO (MANUALE …`, `… SPENTO`. A
+driver for them would extend the thermostat screen with the schedule's mode (automatic or manual)
+and its temperatures.
