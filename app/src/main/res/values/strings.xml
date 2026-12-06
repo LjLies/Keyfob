@@ -162,6 +162,7 @@
     <string name="thermo_on_set">On, set to %s</string>
     <string name="thermo_widget_on">On · set %s</string>
     <string name="thermo_turn_on">Turn on</string>
+    <string name="thermo_turn_on_at">Turn on, at %s</string>
     <string name="thermo_turn_off">Turn off</string>
     <string name="thermo_target">Target temperature</string>
     <string name="thermo_target_hint">Change it with − and +, then send it.</string>

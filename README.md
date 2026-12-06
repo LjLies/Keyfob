@@ -98,4 +98,4 @@ and tests every push, and publishes a release when one is requested.
 
 GPL-3.0-or-later. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). Not affiliated with
 Chuango, Eminent or Vemer. No code from their apps is used: the protocols come from the devices'
-user manuals.
+user manuals, the devices' own replies, and what the manufacturers' apps send and expect.

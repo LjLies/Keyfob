@@ -71,7 +71,10 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
         return { gate.run(device.name, what, warning = warning) { repo.command(device.id, key, arg) } }
     }
     val refresh = send(T.INFO, R.string.thermo_refresh)
-    val turnOn = send(T.ON, R.string.thermo_turn_on)
+    // Turning on also sends the target shown (see the driver)
+    val turnOnAt = v[T.SET]?.let { stringResource(R.string.thermo_turn_on_at, temperature(it)) }
+    val turnOn = if (turnOnAt == null) send(T.ON, R.string.thermo_turn_on)
+    else ({ gate.run(device.name, turnOnAt) { repo.command(device.id, T.ON) } })
     val turnOff = send(T.OFF, R.string.thermo_turn_off)
     val nightOn = send(T.NIGHT_ON, R.string.thermo_night_turn_on, warning = advanced)
     val nightOff = send(T.NIGHT_OFF, R.string.thermo_night_turn_off, warning = advanced)

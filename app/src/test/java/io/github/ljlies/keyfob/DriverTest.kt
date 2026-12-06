@@ -109,6 +109,11 @@ class DriverTest {
         assertEquals("1234 TERMO INFO TSET", VemerThermoGsm.command(thermo, ThermostatCommands.INFO)!!.text)
         assertEquals("1234 TSET 20.5", VemerThermoGsm.command(thermo, ThermostatCommands.SETPOINT, "20.5")!!.text)
         assertEquals("TERMO ACCESO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.ON)!!.text)
+        // Turning on sends the known target with it
+        val withTarget = thermo.copy(pin = "", values = mapOf(ThermostatCommands.SET to "20.5"))
+        assertEquals("TERMO ACCESO 20.5", VemerThermoGsm.command(withTarget, ThermostatCommands.ON)!!.text)
+        assertEquals("TERMO ON 20.5", VemerThermoGsm.command(
+            withTarget.copy(values = withTarget.values + (VemerThermoGsm.LANGUAGE to "en")), ThermostatCommands.ON)!!.text)
     }
 
     @Test
@@ -188,6 +193,19 @@ class DriverTest {
         assertEquals("on", onAt.values[ThermostatCommands.POWER])
         assertEquals("21.0", onAt.values[ThermostatCommands.SET])
         assertEquals("11.5", onAt.values[ThermostatCommands.INSIDE])
+        // Night setback stuck to the time, as Vemer's app reads it
+        val night = VemerThermoGsm.interpret(thermo,
+            "INT=19.8 C (REG) CONTATTO=CHIUSO TERMO=MANUALE(RISC) TSET=20.0 C  RELE=ACCESO ALIM=SI GSM=40% " +
+                "NSIM=3331234567 26/12/2023 23:08:11NOTTE=ON (-3.0 C INI 22:10 END 6:30)", ThermostatCommands.INFO)
+        assertEquals("on", night.values[ThermostatCommands.NIGHT])
+        assertEquals("3.0", night.values[VemerThermoGsm.NIGHT_DELTA])
+        assertEquals("22:10", night.values[VemerThermoGsm.NIGHT_START])
+        assertEquals("06:30", night.values[VemerThermoGsm.NIGHT_END])
+        assertEquals("26/12/2023 23:08:11", night.values[ThermostatCommands.CLOCK])
+        // Turned on in summer
+        val summer = VemerThermoGsm.interpret(thermo, "TERMO=ACCESO (TSET ESTIVO=24.0 C INT=26.5 C)", ThermostatCommands.ON)
+        assertEquals("24.0", summer.values[ThermostatCommands.SET])
+        assertEquals("cool", summer.values[ThermostatCommands.MODE])
         // Heating/cooling replies aren't the power state
         assertEquals(null, VemerThermoGsm.interpret(thermo, "TERMO=RISCALDAMENTO", ThermostatCommands.HEAT).values[ThermostatCommands.POWER])
         assertEquals("18.5", VemerThermoGsm.interpret(thermo, "TSET=18.5 C", ThermostatCommands.INFO).values[ThermostatCommands.SET])

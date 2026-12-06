@@ -204,7 +204,10 @@ object VemerThermoGsm : Driver {
             // TSET alone replies with the target temperature, which the info leaves out while the
             // thermostat is off
             ThermostatCommands.INFO -> "TERMO INFO TSET"
-            ThermostatCommands.ON -> "TERMO ${w.on}"
+            // With the target temperature, as Vemer's own app does: turning on also sets the
+            // target the app shows ("TERMO ACCESO 21.0")
+            ThermostatCommands.ON -> listOfNotNull("TERMO ${w.on}",
+                (arg ?: device.values[SET])?.toDoubleOrNull()?.let { decimal(it.coerceIn(2.0, 50.0)) }).joinToString(" ")
             ThermostatCommands.OFF -> "TERMO ${w.off}"
             ThermostatCommands.HEAT -> "TERMO ${w.heat}"
             ThermostatCommands.COOL -> "TERMO ${w.cool}"
@@ -334,7 +337,8 @@ object VemerThermoGsm : Driver {
     // In the info: "TERMO=SPENTO(RISC)"
     private val RE_POWER_MODE = Regex("""\bTERMO\s*=\s*"?[A-Z]+"?\s*\((RISC|COND|HEAT|COOL)\w*\)""")
     // Also stuck to the info's time: "23:47:22TSET=18.5 C"
-    private val RE_SET = Regex("""(?<![A-Z])T?SET\s*=\s*$NUMBER""")
+    // and in summer (cooling), "TERMO=ACCESO (TSET ESTIVO=20.0 C ...)"
+    private val RE_SET = Regex("""(?<![A-Z])T?SET(?:\s+(ESTIVO|ESTATE|SUMMER))?\s*=\s*$NUMBER""")
     private val RE_SEASON = Regex("""\((ESTATE|INVERNO|SUMMER|WINTER)\)""")
     private val RE_INT = Regex("""\bT?INT\s*=\s*$NUMBER""")
     private val RE_EXT = Regex("""\bT?EXT\s*=\s*$NUMBER""")
@@ -345,7 +349,8 @@ object VemerThermoGsm : Driver {
     private val RE_SIM = Regex("""\bN\.?\s*SIM\s*=\s*(\+?\d+)""")
     private val RE_NUMBER = Regex("""\bTERMO\s+NUM(?:ERO|BER)\s*=?\s*(\+?\d+)""")
     private val RE_FROST = Regex("""\b(?:ANTIGELO|ANTIFREEZE)\s*=\s*(DISABILITATO|DISABLED|$NUMBER)""")
-    private val RE_NIGHT = Regex("""\b(?:NOTTE|NIGHT)\s*=\s*(ON|OFF)(?:\s*\(\s*-?\s*$NUMBER\s*°?\s*C?\s*INI\s*(\d{1,2}[:.]\d{2})\s*END\s*(\d{1,2}[:.]\d{2})\s*\))?""")
+    // In the info, stuck to the time: "23:08:11NOTTE=ON (-3.0 C INI 22:10 END 6:30)"
+    private val RE_NIGHT = Regex("""(?<![A-Z])(?:NOTTE|NIGHT)\s*=\s*(ON|OFF)(?:\s*\(\s*-?\s*$NUMBER\s*°?\s*C?\s*INI\s*(\d{1,2}[:.]\d{2})\s*END\s*(\d{1,2}[:.]\d{2})\s*\))?""")
     private val RE_DATE = Regex("""\b(\d{2})[./](\d{2})[./](\d{2,4})\b""")
     private val RE_TIME = Regex("""\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?!\d)""")
     private val RE_CLOCK = Regex("""\b(?:OROLOGIO|CLOCK)\s*=\s*(.+)""")
@@ -376,7 +381,10 @@ object VemerThermoGsm : Driver {
         RE_MODE.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("RISCALDAMENTO", "HEATING")) "heat" else "cool" }
         RE_POWER_MODE.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("RISC", "HEAT")) "heat" else "cool" }
         RE_SEASON.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("INVERNO", "WINTER")) "heat" else "cool" }
-        RE_SET.find(t)?.let { m -> num(m.groupValues[1])?.let { values[SET] = it } }
+        RE_SET.find(t)?.let { m ->
+            num(m.groupValues[2])?.let { values[SET] = it }
+            if (m.groupValues[1].isNotEmpty()) values[MODE] = "cool"
+        }
         RE_INT.find(t)?.let { m -> num(m.groupValues[1])?.let { values[INSIDE] = it } }
         RE_EXT.find(t)?.let { m -> num(m.groupValues[1])?.let { values[OUTSIDE] = it } }
         RE_CONTACT.find(t)?.let { values[CONTACT] = if (it.groupValues[1] in setOf("APERTO", "OPEN")) "open" else "closed" }

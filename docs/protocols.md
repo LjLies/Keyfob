@@ -121,7 +121,19 @@ says chained commands are carried out only if their replies fit in one SMS. This
 the thermostat off; on, the info is about as long.)
 
 `TERMO ACCESO 21.0` turns it on with a target (not in the manual), replying `TERMO=ACCESO` then
-`(TSET=21.0 C INT=11.5 C )`.
+`(TSET=21.0 C INT=11.5 C )`. Vemer's own app always turns it on this way, with the target on its
+screen, and so does Keyfob's "On", with the target it shows (`TERMO ON 21.0` in English is
+assumed to work the same).
+
+What Vemer's app expects (Italian only), which the driver also reads:
+
+- The info's state is `MANUALE(RISC)` / `MANUALE(COND)` when on and `SPENTO(RISC)` /
+  `SPENTO(COND)` when off. Frost protection (`ANTIGELO=`) follows only when off and heating.
+- The night setback follows the time, stuck to it: `… 23:08:11NOTTE=ON (-3.0 C INI 22:10 END
+  6:30)`. If the clock isn't set, `(IMPOSTARE …)` takes the date and time's place.
+- In summer (cooling), the target is `TSET ESTIVO=20.0 C`.
+- `TERMO=SPENTO (ANTIGELO=5.0 C INT=19.0 C)`, `T0 ANTIGELO=5.0 C TSET=20.0 C`, and `TSET=` may be
+  followed by `ANTIGELO=`.
 
 Alerts: `ALLARME ALIMENTAZIONE=INTERROTTA (…)` / `POWER ALARM=INTERRUPTED (…)`, `FINE ALLARME
 ALIMENTAZIONE=RIPRISTINATA (…)` / `END POWER ALARM=RESTORE (…)`, temperature alarms, the external
