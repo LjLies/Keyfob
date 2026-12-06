@@ -160,7 +160,11 @@
     <string name="thermo_on_set">Acceso, impostato a %s</string>
     <string name="thermo_widget_on">Acceso · %s</string>
     <string name="thermo_turn_on">Accendi</string>
-    <string name="thermo_turn_on_at">Accendi, a %s</string>
+    <string name="thermo_turn_on_at">Accendi a %s</string>
+    <string name="thermo_set_stay_off">Imposta a %s senza accendere</string>
+    <string name="thermo_on_and_set">Accendi e imposta</string>
+    <string name="thermo_set_only">Imposta senza accendere</string>
+    <string name="thermo_target_unknown">Non ancora nota: tocca Aggiorna per leggerla.</string>
     <string name="thermo_turn_off">Spegni</string>
     <string name="thermo_target">Temperatura desiderata</string>
     <string name="thermo_target_hint">Cambiala con − e +, poi inviala.</string>

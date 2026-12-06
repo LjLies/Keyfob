@@ -71,10 +71,18 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
         return { gate.run(device.name, what, warning = warning) { repo.command(device.id, key, arg) } }
     }
     val refresh = send(T.INFO, R.string.thermo_refresh)
-    // Turning on also sends the target shown (see the driver)
-    val turnOnAt = v[T.SET]?.let { stringResource(R.string.thermo_turn_on_at, temperature(it)) }
-    val turnOn = if (turnOnAt == null) send(T.ON, R.string.thermo_turn_on)
-    else ({ gate.run(device.name, turnOnAt) { repo.command(device.id, T.ON) } })
+    // The target on screen: the thermostat's, or the one being chosen with − and +. Null while
+    // neither is known.
+    val current = v[T.SET]?.toDoubleOrNull()
+    var chosen by rememberSaveable(device.id, current) { mutableStateOf(current) }
+    // Turning on sends the target on screen with it (see the driver), so what's seen is what's set
+    val turnOnAt = stringResource(R.string.thermo_turn_on_at, temperature(oneDecimal(chosen ?: 0.0)))
+    val plainOn = send(T.ON, R.string.thermo_turn_on)
+    val turnOn: () -> Unit = {
+        val c = chosen
+        if (c == null) plainOn()
+        else gate.run(device.name, turnOnAt) { repo.command(device.id, T.ON, oneDecimal(c)) }
+    }
     val turnOff = send(T.OFF, R.string.thermo_turn_off)
     val nightOn = send(T.NIGHT_ON, R.string.thermo_night_turn_on, warning = advanced)
     val nightOff = send(T.NIGHT_OFF, R.string.thermo_night_turn_off, warning = advanced)
@@ -140,7 +148,7 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
                 }
             }
 
-            Setpoint(device, repo)
+            Setpoint(device, repo, current, chosen, { chosen = it }, v[T.POWER], turnOn)
 
             // Night setback: not an everyday control, and not in simple mode (heating or cooling
             // is only in the device settings)
@@ -183,21 +191,28 @@ private fun nightSummary(device: Device): String {
 }
 
 /** The target temperature, changed with − and + and sent with one SMS. */
+private fun oneDecimal(t: Double) = String.format(Locale.ROOT, "%.1f", t)
+
 @Composable
-private fun Setpoint(device: Device, repo: Repository) {
-    val current = device.values[T.SET]?.toDoubleOrNull()
-    var chosen by rememberSaveable(device.id, current) { mutableStateOf(current ?: 20.0) }
-    val changed = current == null || (chosen * 10).roundToInt() != (current * 10).roundToInt()
+private fun Setpoint(
+    device: Device, repo: Repository, current: Double?, chosen: Double?, choose: (Double) -> Unit,
+    power: String?, turnOn: () -> Unit,
+) {
+    val changed = chosen != null && (current == null || (chosen * 10).roundToInt() != (current * 10).roundToInt())
     val gate = LocalGate.current
-    val setTo = stringResource(R.string.thermo_set_to, temperature(String.format(Locale.ROOT, "%.1f", chosen)))
-    fun step(by: Double) { chosen = ((chosen + by) * 2).roundToInt() / 2.0; chosen = chosen.coerceIn(5.0, 35.0) }
+    val shown = chosen?.let { temperature(oneDecimal(it)) }
+    val setTo = stringResource(R.string.thermo_set_to, shown ?: "")
+    val setStayOff = stringResource(R.string.thermo_set_stay_off, shown ?: "")
+    // From an unknown target, − and + start at 20°
+    fun step(by: Double) = choose(chosen?.let { (((it + by) * 2).roundToInt() / 2.0).coerceIn(5.0, 35.0) } ?: 20.0)
+    fun set(what: String) = gate.run(device.name, what) { repo.command(device.id, T.SETPOINT, oneDecimal(chosen!!)) }
     SectionCard(title = stringResource(R.string.thermo_target)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             FilledTonalIconButton(onClick = { step(-0.5) }, modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Default.Remove, stringResource(R.string.thermo_lower))
             }
             Text(
-                temperature(String.format(Locale.ROOT, "%.1f", chosen)),
+                shown ?: "–",
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = if (changed) FontWeight.Bold else FontWeight.Normal,
                 color = if (changed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -208,17 +223,26 @@ private fun Setpoint(device: Device, repo: Repository) {
                 Icon(Icons.Default.Add, stringResource(R.string.thermo_raise))
             }
         }
-        if (changed) Button(
-            onClick = {
-                val value = String.format(Locale.ROOT, "%.1f", chosen)
-                gate.run(device.name, setTo) { repo.command(device.id, T.SETPOINT, value) }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.thermo_set_to, temperature(String.format(Locale.ROOT, "%.1f", chosen)))) }
-        else Text(stringResource(R.string.thermo_target_hint), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        when {
+            chosen == null -> Hint(stringResource(R.string.thermo_target_unknown))
+            !changed -> Hint(stringResource(R.string.thermo_target_hint))
+            // While off: turn on at it, or only set it
+            power == "off" -> {
+                Button(onClick = turnOn, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.thermo_on_and_set))
+                }
+                OutlinedButton(onClick = { set(setStayOff) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.thermo_set_only))
+                }
+            }
+            else -> Button(onClick = { set(setTo) }, modifier = Modifier.fillMaxWidth()) { Text(setTo) }
+        }
     }
 }
+
+@Composable
+private fun Hint(text: String) = Text(text, style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
 private fun Details(device: Device) {
