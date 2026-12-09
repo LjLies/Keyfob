@@ -6,11 +6,9 @@
 </ul>
 <p><b>Features</b></p>
 <ul>
-<li>A home-screen icon and widget for each device, for the whole family</li>
+<li>A home-screen icon and widget for each device</li>
 <li>Notifications for alarms, power cuts and the other messages the devices send</li>
 <li>The devices' codes are added to the commands automatically</li>
 <li>App lock with a PIN and fingerprint</li>
 <li>Message log, export and import of the devices, dual SIM</li>
-<li>English and Italian</li>
 </ul>
-<p>The app sends and receives SMS directly, which is why it isn't on Google Play. It uses no Google services.</p>

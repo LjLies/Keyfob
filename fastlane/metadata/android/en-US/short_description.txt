@@ -1,1 +1,1 @@
-Friendly remote control for SMS-controlled alarms and thermostats
+Remote control for SMS-controlled alarms and thermostats
