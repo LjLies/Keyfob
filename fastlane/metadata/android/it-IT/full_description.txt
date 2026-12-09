@@ -6,11 +6,9 @@
 </ul>
 <p><b>Funzioni</b></p>
 <ul>
-<li>Un'icona e un widget nella schermata Home per ogni dispositivo, per tutta la famiglia</li>
+<li>Un'icona e un widget nella schermata Home per ogni dispositivo</li>
 <li>Notifiche per allarmi, mancanze di corrente e gli altri messaggi dei dispositivi</li>
 <li>I codici dei dispositivi vengono aggiunti ai comandi in automatico</li>
 <li>Blocco dell'app con PIN e impronta</li>
 <li>Registro dei messaggi, esportazione e importazione dei dispositivi, doppia SIM</li>
-<li>Italiano e inglese</li>
 </ul>
-<p>L'app invia e riceve direttamente gli SMS, ed è per questo che non è su Google Play. Non usa alcun servizio Google.</p>
