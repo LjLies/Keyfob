@@ -111,7 +111,7 @@ class RepositoryTest {
         r.onSmsReceived("3332222222", "PASSWORD=4321")
         assertEquals("4321", r.device("t")!!.pin)
         r.command("t", ThermostatCommands.INFO)
-        assertEquals("4321 TERMO INFO", sent.last().text)
+        assertEquals("4321 TERMO INFO TSET", sent.last().text)
     }
 
     @Test
@@ -128,6 +128,19 @@ class RepositoryTest {
         r.deleteDevice("t")
         assertEquals(1, r.importJson(json))
         assertEquals("", r.device("t")!!.pin)
+    }
+
+    @Test
+    fun infoAndTargetAsTwoRepliesAreNoAlert() {
+        val r = repo()
+        r.saveDevice(thermo)
+        r.command("t", ThermostatCommands.INFO)
+        r.onSmsReceived("3332222222", "INT=9.7 C (REG) CONTATTO=APERTO TERMO=SPENTO(RISC) ANTIGELO=5.2 C  RELE=SPENTO ALIM=SI GSM=80% NSIM=3331234567 06/12/2026 23:27:51")
+        r.onSmsReceived("3332222222", "TSET=18.5 C")
+        val d = r.device("t")!!
+        assertEquals("off", d.values[ThermostatCommands.POWER])
+        assertEquals("18.5", d.values[ThermostatCommands.SET])
+        assertTrue(events.isEmpty())
     }
 
     @Test

@@ -92,6 +92,7 @@ and the state.
 | Italian | English | Reply (Italian / English) |
 |---|---|---|
 | `TERMO INFO` | `TERMO INFO` | `INT=20.1°C (REG)`, `EXT=-10.3°C` or `CONTATTO=APERTO` / `CONTACT OPEN`, `RELE=ACCESO (RISC)`, `ALIMENTAZIONE=SI` / `POWER=YES`, `GSM=100%`, `N SIM=…`, date, time |
+| `TSET` | `TSET` | `TSET=18.5 C`: the target temperature, also while the thermostat is off |
 | `TERMO ACCESO` / `SPENTO` | `TERMO ON` / `OFF` | `TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=5.0 C)` / `TERMO=ON (…)`, `TERMO=SPENTO (ANTIGELO=DISABILITATO)` / `TERMO=OFF (ANTIFREEZE=DISABLED)` |
 | `TERMO RISCALDAMENTO` / `CONDIZIONAMENTO` | `TERMO HEATING` / `COOLING` | `TERMO=RISCALDAMENTO` / `TERMO=HEATING` |
 | `TSET 18.0` | `TSET 18.0` | `TSET=18.0 °C (ESTATE)` / `(SUMMER)` |
@@ -107,9 +108,52 @@ and the state.
 | `TERMO NUMERO number` | `TERMO NUMBER number` | `TERMO NUMERO= …` / `TERMO NUMBER …` |
 | `OROLOGIO` | `CLOCK` | `OROLOGIO=01/07/2014 14.31` / `CLOCK=…` |
 
+A real Italian thermostat replies to `TERMO INFO` differently from the manual: shorter words
+(`ALIM`, `NSIM`), the state with the heating/cooling mode, frost protection, and the target only
+while it's on. Off: `INT=9.7 C (REG) CONTATTO=APERTO TERMO=SPENTO(RISC) ANTIGELO=5.2 C
+RELE=SPENTO ALIM=SI GSM=80% NSIM=… 06/12/2026 23:27:51`. On, the state is `MANUALE`, not
+`ACCESO`: `INT=19.8 C (REG) EXT=80.0 C  TERMO=MANUALE(RISC) TSET=20.0 C  RELE=ACCESO ALIM=SI …`.
+The driver takes any state but `SPENTO` / `OFF` as on.
+
+So that the target is known while it's off too, the app's update asks `TERMO INFO TSET`. Adding
+`NOTTE` (`TERMO INFO TSET NOTTE`, `TERMO INFO NOTTE TSET`) gets no reply at all. Vemer's app
+expects the night setback inside the info, stuck to the time, and reads it otherwise with a plain
+`NOTTE`. The plain `NOTTE` works: `NOTTE=OFF (-1.0 C INI 00:00 END 07:10)`, `OFF` meaning
+disabled (`NOTTE OFF`), with its settings kept. The info has it only while it's on, so an info
+without it means it's off. The
+reply is one SMS, with `TSET=18.5 C` stuck to the time: `… 23:47:22TSET=18.5 C`. (The manual
+says chained commands are carried out only if their replies fit in one SMS. This was tried with
+the thermostat off; on, the info is about as long.)
+
+Chained commands: `TERMO INFO TSET` works, `TSET 18.5 TERMO SPENTO` only sets the target (the
+thermostat replies `TSET=18.5 C` and stays on), as if a command with a value ended the message. So
+the app sends `TERMO SPENTO TSET 18.5` (not yet tried). The replies to turning on and off
+(`TERMO=SPENTO (ANTIGELO=5.2 C INT=8.9 C )`) don't say whether it's heating: the app takes it as
+not heating when off, and when on, as heating if the room is below the target, until the next
+update.
+
+`TERMO ACCESO 21.0` turns it on with a target (not in the manual), replying `TERMO=ACCESO` then
+`(TSET=21.0 C INT=11.5 C )`. Vemer's own app always turns it on this way, with the target on its
+screen, and so does Keyfob's "On", with the target it shows (`TERMO ON 21.0` in English is
+assumed to work the same).
+
+What Vemer's app expects (Italian only), which the driver also reads:
+
+- The info's state is `MANUALE(RISC)` / `MANUALE(COND)` when on and `SPENTO(RISC)` /
+  `SPENTO(COND)` when off. Frost protection (`ANTIGELO=`) follows only when off and heating.
+- The night setback follows the time, stuck to it: `… 23:08:11NOTTE=ON (-3.0 C INI 22:10 END
+  6:30)`. If the clock isn't set, `(IMPOSTARE …)` takes the date and time's place.
+- In summer (cooling), the target is `TSET ESTIVO=20.0 C`.
+- `TERMO=SPENTO (ANTIGELO=5.0 C INT=19.0 C)`, `T0 ANTIGELO=5.0 C TSET=20.0 C`, and `TSET=` may be
+  followed by `ANTIGELO=`.
+
 Alerts: `ALLARME ALIMENTAZIONE=INTERROTTA (…)` / `POWER ALARM=INTERRUPTED (…)`, `FINE ALLARME
 ALIMENTAZIONE=RIPRISTINATA (…)` / `END POWER ALARM=RESTORE (…)`, temperature alarms, the external
 contact's text, and messages it doesn't understand that it forwards from the phone company.
+
+The state `MANUALE` is probably left over from Vemer's chronothermostats, whose protocol is a
+fuller version of this one: they can follow a weekly schedule (`… ACCESO AUTOMATICO`) or a fixed
+target (`… ACCESO MANUALE`). The Thermo GSM has no schedule, so it is always "manual" when on.
 
 **Assumed**:
 
@@ -118,10 +162,25 @@ contact's text, and messages it doesn't understand that it forwards from the pho
 - The replies to `IMPOSTA ALLARME …` / `SET ALARM …` with no values (which report the current
   configuration) have the probe, threshold, hysteresis and delay in the order of the command. The
   manuals don't show them.
-- Night setback, frost protection and forwarding are read by sending their command alone
-  (`NOTTE`, `T0`, `INOLTRA` / `NIGHT`, `T0`, `FORWARD`), as every documented command without its
+- Frost protection and forwarding are read by sending their command alone (`T0`, `INOLTRA` /
+  `T0`, `FORWARD`; `NOTTE` is known to work), as every documented command without its
   values replies with its current setting. The manuals don't say these do: if the thermostat
   doesn't understand one, it forwards it to the first phonebook number, which then shows as an
   alert.
 - The reply to `PASSWORD`: once the thermostat replies to it, the new password is stored in the
   app.
+
+## Other Vemer models (not supported yet)
+
+Vemer's app also controls its GSM chronothermostats, which the app could support later. Nobody
+has tried them, so this is only what Vemer's app sends:
+
+| Model in Vemer's app | Commands |
+|---|---|
+| Mithos GSM, Mithos RF | `MITHOS INFO`, `MITHOS INFO TUTTO`, `MITHOS ACCESO AUTOMATICO` / `MANUALE`, `MITHOS SPENTO`, `MITHOS OROLOGIO`, `MITHOS OUTRF …` (RF), temperatures `T1`, `T2`, `T3` |
+| "Tuo" GSM | `CRONO INFO`, `CRONO INFO TUTTO`, `CRONO ACCESO AUTOMATICO` / `MANUALE`, `CRONO SPENTO` |
+
+Each answers its model and firmware version with `TERMO Rev.…`, `MITHOS 230 Rev.…` or `TUO GSM
+Rev.…`, and its state as `MITHOS=ACCESO (AUTOMATICO …`, `CRONO=ACCESO (MANUALE …`, `… SPENTO`. A
+driver for them would extend the thermostat screen with the schedule's mode (automatic or manual)
+and its temperatures.

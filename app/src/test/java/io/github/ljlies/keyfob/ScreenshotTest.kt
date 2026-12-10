@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -64,22 +65,28 @@ class ScreenshotTest {
             onSmsReceived("3331111111", "Sistema attivato.")
             onSmsReceived("3331111111", "Ritardo entrata e uscita: 30sec\nRitardo singola zona: 30sec\nVolume sirena: 2\nDurata suono sirena: 3min\nDisattiva password: 1234")
             writeGroup("a", ChuangoG5.groups.first { it.id == "siren" }, mapOf("sirenVolume" to "1", "sirenTime" to "3"))
+            now += 3 * 60 * 60_000 - 5 * 60_000
             command("t", ThermostatCommands.INFO)
             onSmsReceived("3332222222", "INT=18.9°C (REG)\nEXT=4.5°C\nRELE=ACCESO (RISC)\nALIMENTAZIONE=SI\nGSM=80%\nN SIM=3332222222\n05.12.26\n14:55:23")
             onSmsReceived("3332222222", "TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=4.5 C)")
             onSmsReceived("3332222222", "NOTTE=ON (-3C INI 22:30 END 6:30)")
-            now += 3 * 60 * 60_000 - 60_000
+            now += 4 * 60_000
             onSmsReceived("3331111111", "Zone2 alarm")
             now += 60_000
         }
     }
 
-    private fun shoot(name: String, dark: Boolean = false, click: String? = null, then: () -> Unit = {}, content: @Composable () -> Unit) {
+    private fun shoot(name: String, dark: Boolean = false, click: String? = null, then: () -> Unit = {},
+                      clickDescription: String? = null, content: @Composable () -> Unit) {
         val dir = System.getProperty("screenshots")
         assumeTrue(dir != null)
-        compose.mainClock.autoAdvance = click != null
+        compose.mainClock.autoAdvance = click != null || clickDescription != null
         compose.setContent { KeyfobTheme(dark = dark) { content() } }
         compose.mainClock.advanceTimeBy(500)
+        if (clickDescription != null) {
+            compose.onNodeWithContentDescription(clickDescription).performClick()
+            compose.waitForIdle()
+        }
         if (click != null) {
             compose.onNodeWithText(click, useUnmergedTree = true).performClick()
             compose.waitForIdle()
@@ -109,6 +116,41 @@ class ScreenshotTest {
 
     @Test @Config(qualifiers = "it-w411dp-h891dp-xhdpi")
     fun thermostatIt() = shoot("thermostat-it") { ThermostatScreen(repo.device("t")!!, repo.log.value, nav(), repo) }
+
+    // Off, with the target being changed, on a small phone
+    private fun thermostatOff() = repo.device("t")!!.let {
+        it.copy(values = it.values + (ThermostatCommands.POWER to "off") + (ThermostatCommands.SET to "18.5") +
+            (ThermostatCommands.RELAY to "off"))
+    }
+
+    @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
+    fun thermostatOffChangedIt() = shoot("thermostat-off-changed-it", clickDescription = "Alza") {
+        ThermostatScreen(thermostatOff(), emptyList(), nav(), repo)
+    }
+
+    @Test @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun thermostatOffChanged() = shoot("thermostat-off-changed", clickDescription = "Raise") {
+        ThermostatScreen(thermostatOff(), emptyList(), nav(), repo)
+    }
+
+    @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
+    fun thermostatIdleIt() = shoot("thermostat-idle-it") {
+        ThermostatScreen(repo.device("t")!!.let { it.copy(values = it.values + (ThermostatCommands.RELAY to "off")) },
+            emptyList(), nav(), repo)
+    }
+
+    @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
+    fun thermostatOffIt() = shoot("thermostat-off-it") { ThermostatScreen(thermostatOff(), emptyList(), nav(), repo) }
+
+    @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
+    fun thermostatOnChangedIt() = shoot("thermostat-on-changed-it", clickDescription = "Abbassa") {
+        ThermostatScreen(repo.device("t")!!, emptyList(), nav(), repo)
+    }
+
+    @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
+    fun thermostatUnknownIt() = shoot("thermostat-unknown-it") {
+        ThermostatScreen(repo.device("t")!!.let { it.copy(values = it.values - ThermostatCommands.SET) }, emptyList(), nav(), repo)
+    }
 
     @Test fun alarmSettings() = shoot("alarm-settings", click = "Siren") {
         DeviceSettingsScreen(repo.device("a")!!, repo.log.value, nav(), repo)

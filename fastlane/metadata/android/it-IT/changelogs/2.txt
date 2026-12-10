@@ -1,0 +1,1 @@
+Termostato: funziona con le risposte di un vero Vemer Thermo GSM. Acceso/spento e temperatura desiderata sono ora un unico controllo: cambia la temperatura, poi scegli se accendere o lasciare spento. Mostra se sta riscaldando, conosce la temperatura anche da spento e legge la riduzione notturna. Tieni premuto − o + per cambiare più in fretta.

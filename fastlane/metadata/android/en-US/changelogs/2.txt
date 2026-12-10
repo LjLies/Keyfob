@@ -1,0 +1,1 @@
+Thermostat: works with the replies of a real Vemer Thermo GSM. On/off and the target temperature are now one control: change the target, then choose whether to turn on or keep off. Shows whether it's heating, knows the target while off, and reads the night setback. Hold − or + to change faster.

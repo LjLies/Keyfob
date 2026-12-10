@@ -15,6 +15,7 @@ The widget icons are drawn after Material Symbols (Apache License 2.0).
 
 ## Devices
 
-The SMS protocols are implemented from the devices' user manuals. Chuango, Eminent and Vemer are
+The SMS protocols are implemented from the devices' user manuals, their replies, and the messages
+their manufacturers' apps send and expect. Chuango, Eminent and Vemer are
 trademarks of their owners; Keyfob is not affiliated with them and contains none of their
 apps' code.

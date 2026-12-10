@@ -105,7 +105,7 @@ object VemerThermoGsm : Driver {
         )),
         SettingGroup("phonebook", R.string.vemer_phonebook, R.string.vemer_phonebook_summary,
             (1..5).map { PhoneField("ph$it", R.string.number_n) }),
-        SettingGroup("night", R.string.vemer_night, R.string.vemer_night_summary, tentativeRead = true, fields = listOf(
+        SettingGroup("night", R.string.vemer_night, R.string.vemer_night_summary, fields = listOf(
             SwitchField(NIGHT, R.string.vemer_night_on),
             NumberField(NIGHT_DELTA, R.string.vemer_night_delta, 1.0, 5.0, 0.5, 1, CELSIUS),
             TimeField(NIGHT_START, R.string.vemer_night_start),
@@ -201,9 +201,18 @@ object VemerThermoGsm : Driver {
     override fun command(device: Device, key: String, arg: String?): Outgoing? {
         val w = words(device)
         val text = when (key) {
-            ThermostatCommands.INFO -> "TERMO INFO"
-            ThermostatCommands.ON -> "TERMO ${w.on}"
-            ThermostatCommands.OFF -> "TERMO ${w.off}"
+            // TSET alone replies with the target temperature, which the info leaves out while the
+            // thermostat is off
+            // (NOTTE can't be added: "TERMO INFO TSET NOTTE" and "TERMO INFO NOTTE TSET" got no reply)
+            ThermostatCommands.INFO -> "TERMO INFO TSET"
+            // With the target temperature, as Vemer's own app does: turning on also sets the
+            // target the app shows ("TERMO ACCESO 21.0")
+            ThermostatCommands.ON -> listOfNotNull("TERMO ${w.on}",
+                (arg ?: device.values[SET])?.toDoubleOrNull()?.let { decimal(it.coerceIn(2.0, 50.0)) }).joinToString(" ")
+            // With a target, setting it after: "TSET 18.5 TERMO SPENTO" set it but didn't turn it off
+            // (a command with a value seems to end the message), "TERMO INFO TSET" works
+            ThermostatCommands.OFF -> listOfNotNull("TERMO ${w.off}",
+                arg?.toDoubleOrNull()?.let { "TSET ${decimal(it.coerceIn(2.0, 50.0))}" }).joinToString(" ")
             ThermostatCommands.HEAT -> "TERMO ${w.heat}"
             ThermostatCommands.COOL -> "TERMO ${w.cool}"
             ThermostatCommands.NIGHT_ON -> "${w.night} ON"
@@ -231,7 +240,7 @@ object VemerThermoGsm : Driver {
                 out(device, "${w.sendAlarm} ${it.word(w)}", "read" + it.key.replaceFirstChar { c -> c.uppercase() })
             }
             // Reported by the info message
-            "sim", "mode" -> listOf(out(device, "TERMO INFO", ThermostatCommands.INFO))
+            "sim", "mode" -> listOfNotNull(command(device, ThermostatCommands.INFO, null))
             // Not in the manuals, but like the documented commands without their values
             "night" -> listOf(out(device, w.night, "readNight"))
             "frost" -> listOf(out(device, "T0", "readFrost"))
@@ -325,22 +334,29 @@ object VemerThermoGsm : Driver {
 
     // Patterns of the replies (upper case), in both languages
     private const val NUMBER = """(-?\d+(?:[.,]\d+)?)"""
-    private val RE_POWER = Regex("""\bTERMO\s*=\s*"?(ACCESO|SPENTO|ON|OFF)\b""")
+    // "TERMO=ACCESO", "TERMO=SPENTO", and in the info of one that's on, "TERMO=MANUALE(RISC)": any
+    // word but SPENTO / OFF is on, except the heating/cooling replies
+    private val RE_POWER = Regex("""\bTERMO\s*=\s*"?(?!RISCALDAMENTO|CONDIZIONAMENTO|HEATING|COOLING)([A-Z]+)""")
     private val RE_MODE = Regex("""\bTERMO\s*=\s*"?(RISCALDAMENTO|CONDIZIONAMENTO|HEATING|COOLING)""")
-    private val RE_SET = Regex("""\bT?SET\s*=\s*$NUMBER""")
+    // In the info: "TERMO=SPENTO(RISC)"
+    private val RE_POWER_MODE = Regex("""\bTERMO\s*=\s*"?[A-Z]+"?\s*\((RISC|COND|HEAT|COOL)\w*\)""")
+    // Also stuck to the info's time: "23:47:22TSET=18.5 C"
+    // and in summer (cooling), "TERMO=ACCESO (TSET ESTIVO=20.0 C ...)"
+    private val RE_SET = Regex("""(?<![A-Z])T?SET(?:\s+(ESTIVO|ESTATE|SUMMER))?\s*=\s*$NUMBER""")
     private val RE_SEASON = Regex("""\((ESTATE|INVERNO|SUMMER|WINTER)\)""")
     private val RE_INT = Regex("""\bT?INT\s*=\s*$NUMBER""")
     private val RE_EXT = Regex("""\bT?EXT\s*=\s*$NUMBER""")
     private val RE_CONTACT = Regex("""\bCONTA(?:TTO|CT)\s*=?\s*(APERTO|CHIUSO|OPEN|CLOSED)\b""")
     private val RE_RELAY = Regex("""\b(?:RELE|RELAY)\s*=\s*(ACCESO|SPENTO|ON|OFF)(?:\s*\((RISC|COND|HEAT|COOL)\w*\))?""")
-    private val RE_MAINS = Regex("""\b(?:ALIMENTAZIONE|POWER)(?:\s+ALARM)?\s*=\s*(SI|NO|YES|INTERROTTA|RIPRISTINATA|INTERRUPTED|RESTORED?)\b""")
+    private val RE_MAINS = Regex("""\b(?:ALIMENTAZIONE|ALIM|POWER)(?:\s+ALARM)?\s*=\s*(SI|NO|YES|INTERROTTA|RIPRISTINATA|INTERRUPTED|RESTORED?)\b""")
     private val RE_GSM = Regex("""\bGSM\s*=\s*(\d+)\s*%""")
     private val RE_SIM = Regex("""\bN\.?\s*SIM\s*=\s*(\+?\d+)""")
     private val RE_NUMBER = Regex("""\bTERMO\s+NUM(?:ERO|BER)\s*=?\s*(\+?\d+)""")
     private val RE_FROST = Regex("""\b(?:ANTIGELO|ANTIFREEZE)\s*=\s*(DISABILITATO|DISABLED|$NUMBER)""")
-    private val RE_NIGHT = Regex("""\b(?:NOTTE|NIGHT)\s*=\s*(ON|OFF)(?:\s*\(\s*-?\s*$NUMBER\s*°?\s*C?\s*INI\s*(\d{1,2}[:.]\d{2})\s*END\s*(\d{1,2}[:.]\d{2})\s*\))?""")
+    // In the info, stuck to the time: "23:08:11NOTTE=ON (-3.0 C INI 22:10 END 6:30)"
+    private val RE_NIGHT = Regex("""(?<![A-Z])(?:NOTTE|NIGHT)\s*=\s*(ON|OFF)(?:\s*\(\s*-?\s*$NUMBER\s*°?\s*C?\s*INI\s*(\d{1,2}[:.]\d{2})\s*END\s*(\d{1,2}[:.]\d{2})\s*\))?""")
     private val RE_DATE = Regex("""\b(\d{2})[./](\d{2})[./](\d{2,4})\b""")
-    private val RE_TIME = Regex("""\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b""")
+    private val RE_TIME = Regex("""\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?!\d)""")
     private val RE_CLOCK = Regex("""\b(?:OROLOGIO|CLOCK)\s*=\s*(.+)""")
     private val RE_FORWARD = Regex("""\b(?:INOLTRA|FORWARD)\s*=\s*([1-5]|NESSUNO|NONE)\b""")
     private val RE_BOOK = Regex("""\b([1-5])\s*=\s*(\+?\d+|VUOTO|EMPTY)""")
@@ -365,16 +381,34 @@ object VemerThermoGsm : Driver {
             ITALIAN_WORDS.containsMatchIn(t) -> values[LANGUAGE] = "it"
             ENGLISH_WORDS.containsMatchIn(t) -> values[LANGUAGE] = "en"
         }
-        RE_POWER.find(t)?.let { values[POWER] = if (it.groupValues[1] in setOf("ACCESO", "ON")) "on" else "off" }
+        RE_POWER.find(t)?.let { values[POWER] = if (it.groupValues[1] in setOf("SPENTO", "OFF")) "off" else "on" }
         RE_MODE.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("RISCALDAMENTO", "HEATING")) "heat" else "cool" }
+        RE_POWER_MODE.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("RISC", "HEAT")) "heat" else "cool" }
         RE_SEASON.find(t)?.let { values[MODE] = if (it.groupValues[1] in setOf("INVERNO", "WINTER")) "heat" else "cool" }
-        RE_SET.find(t)?.let { m -> num(m.groupValues[1])?.let { values[SET] = it } }
+        RE_SET.find(t)?.let { m ->
+            num(m.groupValues[2])?.let { values[SET] = it }
+            if (m.groupValues[1].isNotEmpty()) values[MODE] = "cool"
+        }
         RE_INT.find(t)?.let { m -> num(m.groupValues[1])?.let { values[INSIDE] = it } }
         RE_EXT.find(t)?.let { m -> num(m.groupValues[1])?.let { values[OUTSIDE] = it } }
         RE_CONTACT.find(t)?.let { values[CONTACT] = if (it.groupValues[1] in setOf("APERTO", "OPEN")) "open" else "closed" }
         RE_RELAY.find(t)?.let {
             values[RELAY] = if (it.groupValues[1] in setOf("ACCESO", "ON")) "on" else "off"
             when (it.groupValues[2]) { "RISC", "HEAT" -> values[MODE] = "heat"; "COND", "COOL" -> values[MODE] = "cool" }
+        }
+        // The replies to turning on and off have no relay: off, it's off; on, it heats (or cools)
+        // if the room is short of the target. A guess near the target (the thermostat has a
+        // differential), until the next update says.
+        if (POWER in values && RELAY !in values) {
+            val inside = values[INSIDE]?.toDoubleOrNull()
+            val target = values[SET]?.toDoubleOrNull()
+            val cooling = (values[MODE] ?: device.values[MODE]) == "cool"
+            values[RELAY] = when {
+                values[POWER] == "off" -> "off"
+                inside == null || target == null -> null
+                cooling -> if (inside > target) "on" else "off"
+                else -> if (inside < target) "on" else "off"
+            } ?: values[RELAY] ?: device.values[RELAY] ?: "off"
         }
         RE_MAINS.find(t)?.let { values[MAINS] = if (it.groupValues[1] in setOf("SI", "YES", "RIPRISTINATA", "RESTORE", "RESTORED")) "yes" else "no" }
         RE_GSM.find(t)?.let { values[SIGNAL] = it.groupValues[1] }
@@ -402,6 +436,8 @@ object VemerThermoGsm : Driver {
 
         val isInfo = RE_INT.containsMatchIn(t) && (RE_GSM.containsMatchIn(t) || RE_RELAY.containsMatchIn(t))
         if (isInfo) {
+            // The info has the night setback only while it's on (NOTTE ON); the times stay unknown
+            if (!RE_NIGHT.containsMatchIn(t)) values[NIGHT] = "off"
             val date = RE_DATE.find(t)
             val time = date?.let { d -> RE_TIME.findAll(t).firstOrNull { it.range.first > d.range.last } }
             if (date != null) values[CLOCK] = date.value + (time?.let { " " + it.value } ?: "")

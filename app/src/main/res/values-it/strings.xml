@@ -13,8 +13,10 @@
     <string name="show">Mostra</string>
     <string name="hide">Nascondi</string>
     <string name="allow">Consenti</string>
-    <string name="on">Attiva</string>
-    <string name="off">Disattiva</string>
+    <string name="on">Sì</string>
+    <string name="off">No</string>
+    <string name="thermo_night_active">Attiva</string>
+    <string name="thermo_night_inactive">Non attiva</string>
     <string name="command">questo comando</string>
     <string name="state_unknown">Non ancora noto</string>
     <string name="state_never">Mai controllato</string>
@@ -149,6 +151,13 @@
 
     <!-- Termostato -->
     <string name="thermo_room">Temperatura ambiente</string>
+    <string name="thermo_on_heating">È acceso e sta riscaldando</string>
+    <string name="thermo_on_not_heating">È acceso ma non sta riscaldando</string>
+    <string name="thermo_on_cooling">È acceso e sta raffrescando</string>
+    <string name="thermo_on_not_cooling">È acceso ma non sta raffrescando</string>
+    <string name="thermo_on_heating_mode">È acceso in riscaldamento</string>
+    <string name="thermo_on_cooling_mode">È acceso in raffrescamento</string>
+    <string name="thermo_is_off">È spento</string>
     <string name="thermo_heating_now">Sta riscaldando</string>
     <string name="thermo_cooling_now">Sta raffrescando</string>
     <string name="thermo_refresh">Aggiorna</string>
@@ -160,9 +169,15 @@
     <string name="thermo_on_set">Acceso, impostato a %s</string>
     <string name="thermo_widget_on">Acceso · %s</string>
     <string name="thermo_turn_on">Accendi</string>
+    <string name="thermo_turn_on_at">Accendi a %s</string>
+    <string name="thermo_target_unknown">Non ancora nota: tocca Aggiorna per leggerla.</string>
     <string name="thermo_turn_off">Spegni</string>
     <string name="thermo_target">Temperatura desiderata</string>
-    <string name="thermo_target_hint">Cambiala con − e +, poi inviala.</string>
+    <string name="thermo_set_and">Imposta a %s e</string>
+    <string name="thermo_keep_off">Lascia spento</string>
+    <string name="thermo_keep_on">Lascia acceso</string>
+    <string name="thermo_target_off">Termostato spento: accendendolo, imposti %s.</string>
+    <string name="thermo_target_hint">Cambiala con − e +.</string>
     <string name="thermo_set_to">Imposta a %s</string>
     <string name="thermo_lower">Abbassa</string>
     <string name="thermo_raise">Alza</string>
