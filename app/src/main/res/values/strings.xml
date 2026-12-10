@@ -174,7 +174,7 @@
     <string name="thermo_set_and">Set to %s and</string>
     <string name="thermo_keep_off">Keep off</string>
     <string name="thermo_keep_on">Keep on</string>
-    <string name="thermo_target_off">The thermostat is off: this is what turning it on sets.</string>
+    <string name="thermo_target_off">The thermostat is off: turning it on sets %s.</string>
     <string name="thermo_target_hint">Change it with − and +.</string>
     <string name="thermo_set_to">Set to %s</string>
     <string name="thermo_lower">Lower</string>

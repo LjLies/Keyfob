@@ -256,11 +256,11 @@ private fun PowerAndTarget(
         // One line above the switch, always there so the switch doesn't move: a hint, or once the
         // target is changed, what the switch now does with it. They fade into each other.
         val setTo = shown?.let { stringResource(R.string.thermo_set_and, it) } ?: ""
-        val hint = stringResource(when {
-            chosen == null -> R.string.thermo_target_unknown
-            power == "off" -> R.string.thermo_target_off
-            else -> R.string.thermo_target_hint
-        })
+        val hint = when {
+            chosen == null -> stringResource(R.string.thermo_target_unknown)
+            power == "off" -> stringResource(R.string.thermo_target_off, shown!!)
+            else -> stringResource(R.string.thermo_target_hint)
+        }
         AnimatedContent(changed, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "line",
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { isChanged ->
             if (isChanged) Row(verticalAlignment = Alignment.CenterVertically) {
