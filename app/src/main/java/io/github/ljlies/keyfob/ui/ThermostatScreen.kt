@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -117,11 +118,33 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(v[T.INSIDE]?.let { temperature(it) } ?: "–", style = MaterialTheme.typography.displayLarge)
                     }
-                    if (v[T.RELAY] == "on") Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(if (cooling) Icons.Default.AcUnit else Icons.Default.LocalFireDepartment, null,
-                            tint = if (cooling) s.onCool else s.onHeat, modifier = Modifier.size(36.dp))
-                        Text(stringResource(if (cooling) R.string.thermo_cooling_now else R.string.thermo_heating_now),
-                            style = MaterialTheme.typography.labelMedium)
+                    // What the thermostat's own display shows: the flame (or snowflake) while the
+                    // relay is on, the power symbol while off
+                    val working = v[T.RELAY] == "on"
+                    val state = when (v[T.POWER]) {
+                        "on" -> if (cooling) (if (working) R.string.thermo_on_cooling else R.string.thermo_on_not_cooling)
+                            else (if (working) R.string.thermo_on_heating else R.string.thermo_on_not_heating)
+                        "off" -> R.string.thermo_is_off
+                        else -> null
+                    }
+                    if (state != null) Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.widthIn(max = 150.dp)) {
+                        Icon(
+                            when {
+                                !on -> Icons.Default.PowerSettingsNew
+                                cooling -> Icons.Default.AcUnit
+                                else -> Icons.Default.LocalFireDepartment
+                            }, null,
+                            tint = when {
+                                !on -> MaterialTheme.colorScheme.onSurfaceVariant
+                                !working -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                                cooling -> s.onCool
+                                else -> s.onHeat
+                            },
+                            modifier = Modifier.size(36.dp),
+                        )
+                        Text(stringResource(state), style = MaterialTheme.typography.labelMedium,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

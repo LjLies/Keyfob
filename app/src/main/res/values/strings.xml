@@ -151,6 +151,11 @@
 
     <!-- Thermostat -->
     <string name="thermo_room">Room temperature</string>
+    <string name="thermo_on_heating">On and heating</string>
+    <string name="thermo_on_not_heating">On, not heating</string>
+    <string name="thermo_on_cooling">On and cooling</string>
+    <string name="thermo_on_not_cooling">On, not cooling</string>
+    <string name="thermo_is_off">Off</string>
     <string name="thermo_heating_now">Heating now</string>
     <string name="thermo_cooling_now">Cooling now</string>
     <string name="thermo_refresh">Update</string>

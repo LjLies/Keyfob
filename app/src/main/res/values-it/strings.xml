@@ -149,6 +149,11 @@
 
     <!-- Termostato -->
     <string name="thermo_room">Temperatura ambiente</string>
+    <string name="thermo_on_heating">È acceso e sta riscaldando</string>
+    <string name="thermo_on_not_heating">È acceso ma non sta riscaldando</string>
+    <string name="thermo_on_cooling">È acceso e sta raffrescando</string>
+    <string name="thermo_on_not_cooling">È acceso ma non sta raffrescando</string>
+    <string name="thermo_is_off">È spento</string>
     <string name="thermo_heating_now">Sta riscaldando</string>
     <string name="thermo_cooling_now">Sta raffrescando</string>
     <string name="thermo_refresh">Aggiorna</string>

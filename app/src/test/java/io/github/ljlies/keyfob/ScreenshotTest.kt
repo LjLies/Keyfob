@@ -133,6 +133,12 @@ class ScreenshotTest {
     }
 
     @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
+    fun thermostatIdleIt() = shoot("thermostat-idle-it") {
+        ThermostatScreen(repo.device("t")!!.let { it.copy(values = it.values + (ThermostatCommands.RELAY to "off")) },
+            emptyList(), nav(), repo)
+    }
+
+    @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
     fun thermostatOffIt() = shoot("thermostat-off-it") { ThermostatScreen(thermostatOff(), emptyList(), nav(), repo) }
 
     @Test @Config(qualifiers = "it-w360dp-h800dp-xhdpi")
