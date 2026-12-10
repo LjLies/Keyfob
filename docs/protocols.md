@@ -120,6 +120,13 @@ reply is one SMS, with `TSET=18.5 C` stuck to the time: `… 23:47:22TSET=18.5 C
 says chained commands are carried out only if their replies fit in one SMS. This was tried with
 the thermostat off; on, the info is about as long.)
 
+Chained commands: `TERMO INFO TSET` works, `TSET 18.5 TERMO SPENTO` only sets the target (the
+thermostat replies `TSET=18.5 C` and stays on), as if a command with a value ended the message. So
+the app sends `TERMO SPENTO TSET 18.5` (not yet tried). The replies to turning on and off
+(`TERMO=SPENTO (ANTIGELO=5.2 C INT=8.9 C )`) don't say whether it's heating: the app takes it as
+not heating when off, and when on, as heating if the room is below the target, until the next
+update.
+
 `TERMO ACCESO 21.0` turns it on with a target (not in the manual), replying `TERMO=ACCESO` then
 `(TSET=21.0 C INT=11.5 C )`. Vemer's own app always turns it on this way, with the target on its
 screen, and so does Keyfob's "On", with the target it shows (`TERMO ON 21.0` in English is

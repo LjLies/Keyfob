@@ -208,9 +208,10 @@ object VemerThermoGsm : Driver {
             // target the app shows ("TERMO ACCESO 21.0")
             ThermostatCommands.ON -> listOfNotNull("TERMO ${w.on}",
                 (arg ?: device.values[SET])?.toDoubleOrNull()?.let { decimal(it.coerceIn(2.0, 50.0)) }).joinToString(" ")
-            // With a target, setting it first ("TSET 19.0 TERMO SPENTO")
-            ThermostatCommands.OFF -> listOfNotNull(
-                arg?.toDoubleOrNull()?.let { "TSET ${decimal(it.coerceIn(2.0, 50.0))}" }, "TERMO ${w.off}").joinToString(" ")
+            // With a target, setting it after: "TSET 18.5 TERMO SPENTO" set it but didn't turn it off
+            // (a command with a value seems to end the message), "TERMO INFO TSET" works
+            ThermostatCommands.OFF -> listOfNotNull("TERMO ${w.off}",
+                arg?.toDoubleOrNull()?.let { "TSET ${decimal(it.coerceIn(2.0, 50.0))}" }).joinToString(" ")
             ThermostatCommands.HEAT -> "TERMO ${w.heat}"
             ThermostatCommands.COOL -> "TERMO ${w.cool}"
             ThermostatCommands.NIGHT_ON -> "${w.night} ON"
@@ -393,6 +394,20 @@ object VemerThermoGsm : Driver {
         RE_RELAY.find(t)?.let {
             values[RELAY] = if (it.groupValues[1] in setOf("ACCESO", "ON")) "on" else "off"
             when (it.groupValues[2]) { "RISC", "HEAT" -> values[MODE] = "heat"; "COND", "COOL" -> values[MODE] = "cool" }
+        }
+        // The replies to turning on and off have no relay: off, it's off; on, it heats (or cools)
+        // if the room is short of the target. A guess near the target (the thermostat has a
+        // differential), until the next update says.
+        if (POWER in values && RELAY !in values) {
+            val inside = values[INSIDE]?.toDoubleOrNull()
+            val target = values[SET]?.toDoubleOrNull()
+            val cooling = (values[MODE] ?: device.values[MODE]) == "cool"
+            values[RELAY] = when {
+                values[POWER] == "off" -> "off"
+                inside == null || target == null -> null
+                cooling -> if (inside > target) "on" else "off"
+                else -> if (inside < target) "on" else "off"
+            } ?: values[RELAY] ?: device.values[RELAY] ?: "off"
         }
         RE_MAINS.find(t)?.let { values[MAINS] = if (it.groupValues[1] in setOf("SI", "YES", "RIPRISTINATA", "RESTORE", "RESTORED")) "yes" else "no" }
         RE_GSM.find(t)?.let { values[SIGNAL] = it.groupValues[1] }

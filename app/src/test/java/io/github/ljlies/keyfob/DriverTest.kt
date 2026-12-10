@@ -109,7 +109,7 @@ class DriverTest {
         assertEquals("1234 TERMO INFO TSET", VemerThermoGsm.command(thermo, ThermostatCommands.INFO)!!.text)
         assertEquals("1234 TSET 20.5", VemerThermoGsm.command(thermo, ThermostatCommands.SETPOINT, "20.5")!!.text)
         assertEquals("TERMO ACCESO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.ON)!!.text)
-        assertEquals("TSET 19.5 TERMO SPENTO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.OFF, "19.5")!!.text)
+        assertEquals("TERMO SPENTO TSET 19.5", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.OFF, "19.5")!!.text)
         assertEquals("TERMO SPENTO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.OFF)!!.text)
         // Turning on sends the known target with it
         val withTarget = thermo.copy(pin = "", values = mapOf(ThermostatCommands.SET to "20.5"))
@@ -208,6 +208,12 @@ class DriverTest {
         val summer = VemerThermoGsm.interpret(thermo, "TERMO=ACCESO (TSET ESTIVO=24.0 C INT=26.5 C)", ThermostatCommands.ON)
         assertEquals("24.0", summer.values[ThermostatCommands.SET])
         assertEquals("cool", summer.values[ThermostatCommands.MODE])
+        // Turning on and off tell the relay only by the temperatures
+        val offNow = VemerThermoGsm.interpret(thermo, "TERMO=SPENTO (ANTIGELO=5.2 C INT=8.9 C )", ThermostatCommands.OFF)
+        assertEquals("off", offNow.values[ThermostatCommands.RELAY])
+        assertEquals("on", onAt.values[ThermostatCommands.RELAY])
+        assertEquals("off", VemerThermoGsm.interpret(thermo, "TERMO=ACCESO\n(TSET=18.0 C INT=19.5 C )", ThermostatCommands.ON)
+            .values[ThermostatCommands.RELAY])
         // Heating/cooling replies aren't the power state
         assertEquals(null, VemerThermoGsm.interpret(thermo, "TERMO=RISCALDAMENTO", ThermostatCommands.HEAT).values[ThermostatCommands.POWER])
         assertEquals("18.5", VemerThermoGsm.interpret(thermo, "TSET=18.5 C", ThermostatCommands.INFO).values[ThermostatCommands.SET])
