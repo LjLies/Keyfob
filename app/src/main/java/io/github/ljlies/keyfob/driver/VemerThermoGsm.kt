@@ -203,9 +203,8 @@ object VemerThermoGsm : Driver {
         val text = when (key) {
             // TSET alone replies with the target temperature, which the info leaves out while the
             // thermostat is off
-            // and NOTTE alone (as Vemer's app reads it) the night setback, which the info only has
-            // when it's set up. Last, so that if its reply doesn't fit in the SMS, only it is left out.
-            ThermostatCommands.INFO -> "TERMO INFO TSET ${w.night}"
+            // (NOTTE can't be added: "TERMO INFO TSET NOTTE" and "TERMO INFO NOTTE TSET" got no reply)
+            ThermostatCommands.INFO -> "TERMO INFO TSET"
             // With the target temperature, as Vemer's own app does: turning on also sets the
             // target the app shows ("TERMO ACCESO 21.0")
             ThermostatCommands.ON -> listOfNotNull("TERMO ${w.on}",
