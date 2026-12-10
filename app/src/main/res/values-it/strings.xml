@@ -13,8 +13,10 @@
     <string name="show">Mostra</string>
     <string name="hide">Nascondi</string>
     <string name="allow">Consenti</string>
-    <string name="on">Attiva</string>
-    <string name="off">Disattiva</string>
+    <string name="on">Sì</string>
+    <string name="off">No</string>
+    <string name="thermo_night_active">Attiva</string>
+    <string name="thermo_night_inactive">Non attiva</string>
     <string name="command">questo comando</string>
     <string name="state_unknown">Non ancora noto</string>
     <string name="state_never">Mai controllato</string>

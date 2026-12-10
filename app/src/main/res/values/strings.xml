@@ -17,6 +17,8 @@
     <string name="allow">Allow</string>
     <string name="on">On</string>
     <string name="off">Off</string>
+    <string name="thermo_night_active">On</string>
+    <string name="thermo_night_inactive">Off</string>
     <string name="command">this command</string>
     <string name="state_unknown">Not known yet</string>
     <string name="state_never">Never checked</string>

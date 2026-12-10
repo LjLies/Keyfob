@@ -214,8 +214,8 @@ private fun nightSummary(device: Device): String {
     val times = if (delta != null && start != null && end != null)
         stringResource(R.string.thermo_night_times, temperature(delta), start, end) else null
     return when (v[T.NIGHT]) {
-        "on" -> times ?: stringResource(R.string.on)
-        "off" -> stringResource(R.string.off) + (times?.let { " · $it" } ?: "")
+        "on" -> times ?: stringResource(R.string.thermo_night_active)
+        "off" -> stringResource(R.string.thermo_night_inactive) + (times?.let { " · $it" } ?: "")
         else -> times ?: stringResource(R.string.state_unknown)
     }
 }
