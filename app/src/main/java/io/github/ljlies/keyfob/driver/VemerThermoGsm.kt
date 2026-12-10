@@ -105,7 +105,7 @@ object VemerThermoGsm : Driver {
         )),
         SettingGroup("phonebook", R.string.vemer_phonebook, R.string.vemer_phonebook_summary,
             (1..5).map { PhoneField("ph$it", R.string.number_n) }),
-        SettingGroup("night", R.string.vemer_night, R.string.vemer_night_summary, tentativeRead = true, fields = listOf(
+        SettingGroup("night", R.string.vemer_night, R.string.vemer_night_summary, fields = listOf(
             SwitchField(NIGHT, R.string.vemer_night_on),
             NumberField(NIGHT_DELTA, R.string.vemer_night_delta, 1.0, 5.0, 0.5, 1, CELSIUS),
             TimeField(NIGHT_START, R.string.vemer_night_start),
@@ -436,6 +436,8 @@ object VemerThermoGsm : Driver {
 
         val isInfo = RE_INT.containsMatchIn(t) && (RE_GSM.containsMatchIn(t) || RE_RELAY.containsMatchIn(t))
         if (isInfo) {
+            // The info has the night setback only while it's on (NOTTE ON); the times stay unknown
+            if (!RE_NIGHT.containsMatchIn(t)) values[NIGHT] = "off"
             val date = RE_DATE.find(t)
             val time = date?.let { d -> RE_TIME.findAll(t).firstOrNull { it.range.first > d.range.last } }
             if (date != null) values[CLOCK] = date.value + (time?.let { " " + it.value } ?: "")

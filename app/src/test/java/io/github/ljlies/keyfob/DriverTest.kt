@@ -214,6 +214,14 @@ class DriverTest {
         assertEquals("on", onAt.values[ThermostatCommands.RELAY])
         assertEquals("off", VemerThermoGsm.interpret(thermo, "TERMO=ACCESO\n(TSET=18.0 C INT=19.5 C )", ThermostatCommands.ON)
             .values[ThermostatCommands.RELAY])
+        // Night setback: off in the info when it isn't there, and NOTTE alone gives it all
+        assertEquals("off", VemerThermoGsm.interpret(thermo, info, ThermostatCommands.INFO).values[ThermostatCommands.NIGHT])
+        val nightRead = VemerThermoGsm.interpret(thermo, "NOTTE=OFF (-1.0 C INI 00:00 END 07:10)", "readNight")
+        assertTrue(nightRead.matched)
+        assertEquals("off", nightRead.values[ThermostatCommands.NIGHT])
+        assertEquals("1.0", nightRead.values[VemerThermoGsm.NIGHT_DELTA])
+        assertEquals("00:00", nightRead.values[VemerThermoGsm.NIGHT_START])
+        assertEquals("07:10", nightRead.values[VemerThermoGsm.NIGHT_END])
         // Heating/cooling replies aren't the power state
         assertEquals(null, VemerThermoGsm.interpret(thermo, "TERMO=RISCALDAMENTO", ThermostatCommands.HEAT).values[ThermostatCommands.POWER])
         assertEquals("18.5", VemerThermoGsm.interpret(thermo, "TSET=18.5 C", ThermostatCommands.INFO).values[ThermostatCommands.SET])

@@ -118,7 +118,9 @@ The driver takes any state but `SPENTO` / `OFF` as on.
 So that the target is known while it's off too, the app's update asks `TERMO INFO TSET`. Adding
 `NOTTE` (`TERMO INFO TSET NOTTE`, `TERMO INFO NOTTE TSET`) gets no reply at all. Vemer's app
 expects the night setback inside the info, stuck to the time, and reads it otherwise with a plain
-`NOTTE`. The
+`NOTTE`. The plain `NOTTE` works: `NOTTE=OFF (-1.0 C INI 00:00 END 07:10)`, `OFF` meaning
+disabled (`NOTTE OFF`), with its settings kept. The info has it only while it's on, so an info
+without it means it's off. The
 reply is one SMS, with `TSET=18.5 C` stuck to the time: `… 23:47:22TSET=18.5 C`. (The manual
 says chained commands are carried out only if their replies fit in one SMS. This was tried with
 the thermostat off; on, the info is about as long.)
@@ -160,8 +162,8 @@ target (`… ACCESO MANUALE`). The Thermo GSM has no schedule, so it is always "
 - The replies to `IMPOSTA ALLARME …` / `SET ALARM …` with no values (which report the current
   configuration) have the probe, threshold, hysteresis and delay in the order of the command. The
   manuals don't show them.
-- Night setback, frost protection and forwarding are read by sending their command alone
-  (`NOTTE`, `T0`, `INOLTRA` / `NIGHT`, `T0`, `FORWARD`), as every documented command without its
+- Frost protection and forwarding are read by sending their command alone (`T0`, `INOLTRA` /
+  `T0`, `FORWARD`; `NOTTE` is known to work), as every documented command without its
   values replies with its current setting. The manuals don't say these do: if the thermostat
   doesn't understand one, it forwards it to the first phonebook number, which then shows as an
   alert.

@@ -183,8 +183,17 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
                     }
                     Switch(checked = v[T.NIGHT] == "on", onCheckedChange = { if (it) nightOn() else nightOff() })
                 }
-                TextButton(onClick = { nav.push(Nav.settings(device.id)) }, modifier = Modifier.align(Alignment.End)) {
-                    Text(stringResource(R.string.thermo_night_change))
+                Row(Modifier.align(Alignment.End)) {
+                    // The update doesn't give the times: NOTTE alone does
+                    if (v[VemerThermoGsm.NIGHT_START] == null) {
+                        val what = stringResource(R.string.read) + ": " + stringResource(R.string.vemer_night)
+                        TextButton(onClick = {
+                            gate.run(device.name, what) { repo.readGroup(device.id, driver.groups.first { it.id == "night" }) }
+                        }) { Text(stringResource(R.string.read)) }
+                    }
+                    TextButton(onClick = { nav.push(Nav.settings(device.id)) }) {
+                        Text(stringResource(R.string.thermo_night_change))
+                    }
                 }
             }
 
