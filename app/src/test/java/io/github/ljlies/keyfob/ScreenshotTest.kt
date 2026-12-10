@@ -65,11 +65,12 @@ class ScreenshotTest {
             onSmsReceived("3331111111", "Sistema attivato.")
             onSmsReceived("3331111111", "Ritardo entrata e uscita: 30sec\nRitardo singola zona: 30sec\nVolume sirena: 2\nDurata suono sirena: 3min\nDisattiva password: 1234")
             writeGroup("a", ChuangoG5.groups.first { it.id == "siren" }, mapOf("sirenVolume" to "1", "sirenTime" to "3"))
+            now += 3 * 60 * 60_000 - 5 * 60_000
             command("t", ThermostatCommands.INFO)
             onSmsReceived("3332222222", "INT=18.9°C (REG)\nEXT=4.5°C\nRELE=ACCESO (RISC)\nALIMENTAZIONE=SI\nGSM=80%\nN SIM=3332222222\n05.12.26\n14:55:23")
             onSmsReceived("3332222222", "TERMO=ACCESO (SET=20.0 C, TINT=18.9 C, TEXT=4.5 C)")
             onSmsReceived("3332222222", "NOTTE=ON (-3C INI 22:30 END 6:30)")
-            now += 3 * 60 * 60_000 - 60_000
+            now += 4 * 60_000
             onSmsReceived("3331111111", "Zone2 alarm")
             now += 60_000
         }
