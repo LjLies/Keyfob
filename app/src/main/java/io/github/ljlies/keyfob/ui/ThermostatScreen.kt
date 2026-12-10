@@ -3,11 +3,6 @@
 
 package io.github.ljlies.keyfob.ui
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
@@ -70,6 +65,9 @@ import io.github.ljlies.keyfob.model.LogEntry
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** After this, whether the thermostat is heating is too old to tell. */
+private const val STALE_RELAY = 30 * 60_000L
+
 @Composable
 fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Repository) {
     val driver = Drivers.of(device)
@@ -120,10 +118,15 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
                     }
                     // What the thermostat's own display shows: the flame (or snowflake) while the
                     // relay is on, the power symbol while off
+                    // Whether it's heating changes by itself: after a while, only the mode is shown
                     val working = v[T.RELAY] == "on"
+                    val stale = (device.updated[Device.STATUS] ?: 0L) < now - STALE_RELAY
                     val state = when (v[T.POWER]) {
-                        "on" -> if (cooling) (if (working) R.string.thermo_on_cooling else R.string.thermo_on_not_cooling)
-                            else (if (working) R.string.thermo_on_heating else R.string.thermo_on_not_heating)
+                        "on" -> when {
+                            stale -> if (cooling) R.string.thermo_on_cooling_mode else R.string.thermo_on_heating_mode
+                            cooling -> if (working) R.string.thermo_on_cooling else R.string.thermo_on_not_cooling
+                            else -> if (working) R.string.thermo_on_heating else R.string.thermo_on_not_heating
+                        }
                         "off" -> R.string.thermo_is_off
                         else -> null
                     }
@@ -137,6 +140,7 @@ fun ThermostatScreen(device: Device, log: List<LogEntry>, nav: Nav, repo: Reposi
                             }, null,
                             tint = when {
                                 !on -> MaterialTheme.colorScheme.onSurfaceVariant
+                                stale -> (if (cooling) s.onCool else s.onHeat).copy(alpha = 0.4f)
                                 !working -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                                 cooling -> s.onCool
                                 else -> s.onHeat
@@ -254,22 +258,21 @@ private fun PowerAndTarget(
             RepeatingButton({ step(0.5) }) { Icon(Icons.Default.Add, stringResource(R.string.thermo_raise)) }
         }
         // One line above the switch, always there so the switch doesn't move: a hint, or once the
-        // target is changed, what the switch now does with it. They fade into each other.
+        // target is changed, what the switch now does with it.
         val setTo = shown?.let { stringResource(R.string.thermo_set_and, it) } ?: ""
         val hint = when {
             chosen == null -> stringResource(R.string.thermo_target_unknown)
             power == "off" -> stringResource(R.string.thermo_target_off, shown!!)
             else -> stringResource(R.string.thermo_target_hint)
         }
-        AnimatedContent(changed, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "line",
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { isChanged ->
-            if (isChanged) Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+            if (changed) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("$setTo…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 IconButton(onClick = { choose(current) }) {
                     Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.undo))
                 }
             }
-            else Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { Hint(hint) }
+            else Hint(hint)
         }
         // Once the target is changed, the switch is the choice of what to do with it: both set it
         val offLabel = stringResource(when {
@@ -290,14 +293,14 @@ private fun PowerAndTarget(
                     if (power == "off") repo.command(device.id, T.SETPOINT, oneDecimal(chosen!!))
                     else repo.command(device.id, T.OFF, oneDecimal(chosen!!))
                 }
-            }) { Crossfade(offLabel, label = "off") { Text(it) } }
+            }) { Text(offLabel) }
             SegmentedButton(selected = power == "on", shape = SegmentedButtonDefaults.itemShape(1, 2), onClick = {
                 if (!changed) turnOn()
                 else gate.run(device.name, confirm(onLabel)) {
                     if (power == "on") repo.command(device.id, T.SETPOINT, oneDecimal(chosen!!))
                     else repo.command(device.id, T.ON, oneDecimal(chosen!!))
                 }
-            }) { Crossfade(onLabel, label = "on") { Text(it) } }
+            }) { Text(onLabel) }
         }
     }
 }

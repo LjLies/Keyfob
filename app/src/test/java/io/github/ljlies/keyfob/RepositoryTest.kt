@@ -111,7 +111,7 @@ class RepositoryTest {
         r.onSmsReceived("3332222222", "PASSWORD=4321")
         assertEquals("4321", r.device("t")!!.pin)
         r.command("t", ThermostatCommands.INFO)
-        assertEquals("4321 TERMO INFO TSET", sent.last().text)
+        assertEquals("4321 TERMO INFO TSET NOTTE", sent.last().text)
     }
 
     @Test

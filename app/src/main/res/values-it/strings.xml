@@ -153,6 +153,8 @@
     <string name="thermo_on_not_heating">È acceso ma non sta riscaldando</string>
     <string name="thermo_on_cooling">È acceso e sta raffrescando</string>
     <string name="thermo_on_not_cooling">È acceso ma non sta raffrescando</string>
+    <string name="thermo_on_heating_mode">È acceso in riscaldamento</string>
+    <string name="thermo_on_cooling_mode">È acceso in raffrescamento</string>
     <string name="thermo_is_off">È spento</string>
     <string name="thermo_heating_now">Sta riscaldando</string>
     <string name="thermo_cooling_now">Sta raffrescando</string>
@@ -172,7 +174,7 @@
     <string name="thermo_set_and">Imposta a %s e</string>
     <string name="thermo_keep_off">Lascia spento</string>
     <string name="thermo_keep_on">Lascia acceso</string>
-    <string name="thermo_target_off">Il termostato è spento: accendendolo, imposti %s.</string>
+    <string name="thermo_target_off">Termostato spento: accendendolo, imposti %s.</string>
     <string name="thermo_target_hint">Cambiala con − e +.</string>
     <string name="thermo_set_to">Imposta a %s</string>
     <string name="thermo_lower">Abbassa</string>

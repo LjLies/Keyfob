@@ -106,7 +106,7 @@ class DriverTest {
 
     @Test
     fun vemerCommandsCarryThePassword() {
-        assertEquals("1234 TERMO INFO TSET", VemerThermoGsm.command(thermo, ThermostatCommands.INFO)!!.text)
+        assertEquals("1234 TERMO INFO TSET NOTTE", VemerThermoGsm.command(thermo, ThermostatCommands.INFO)!!.text)
         assertEquals("1234 TSET 20.5", VemerThermoGsm.command(thermo, ThermostatCommands.SETPOINT, "20.5")!!.text)
         assertEquals("TERMO ACCESO", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.ON)!!.text)
         assertEquals("TERMO SPENTO TSET 19.5", VemerThermoGsm.command(thermo.copy(pin = ""), ThermostatCommands.OFF, "19.5")!!.text)

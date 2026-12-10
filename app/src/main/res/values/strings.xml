@@ -155,6 +155,8 @@
     <string name="thermo_on_not_heating">On, not heating</string>
     <string name="thermo_on_cooling">On and cooling</string>
     <string name="thermo_on_not_cooling">On, not cooling</string>
+    <string name="thermo_on_heating_mode">On, in heating mode</string>
+    <string name="thermo_on_cooling_mode">On, in cooling mode</string>
     <string name="thermo_is_off">Off</string>
     <string name="thermo_heating_now">Heating now</string>
     <string name="thermo_cooling_now">Cooling now</string>
@@ -174,7 +176,7 @@
     <string name="thermo_set_and">Set to %s and</string>
     <string name="thermo_keep_off">Keep off</string>
     <string name="thermo_keep_on">Keep on</string>
-    <string name="thermo_target_off">The thermostat is off: turning it on sets %s.</string>
+    <string name="thermo_target_off">Thermostat off: turning it on sets %s.</string>
     <string name="thermo_target_hint">Change it with − and +.</string>
     <string name="thermo_set_to">Set to %s</string>
     <string name="thermo_lower">Lower</string>

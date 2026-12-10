@@ -115,7 +115,8 @@ RELE=SPENTO ALIM=SI GSM=80% NSIM=… 06/12/2026 23:27:51`. On, the state is `MAN
 `ACCESO`: `INT=19.8 C (REG) EXT=80.0 C  TERMO=MANUALE(RISC) TSET=20.0 C  RELE=ACCESO ALIM=SI …`.
 The driver takes any state but `SPENTO` / `OFF` as on.
 
-So that the target is known while it's off too, the app's update asks `TERMO INFO TSET`. The
+So that the target is known while it's off too, the app's update asks `TERMO INFO TSET`, and
+then `NOTTE`, which Vemer's app sends alone to read the night setback (not yet tried chained). The
 reply is one SMS, with `TSET=18.5 C` stuck to the time: `… 23:47:22TSET=18.5 C`. (The manual
 says chained commands are carried out only if their replies fit in one SMS. This was tried with
 the thermostat off; on, the info is about as long.)
